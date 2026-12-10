@@ -118,6 +118,67 @@ for (const [key, count] of thin) {
   if (locs.includes(url)) fail(`thin city in sitemap: ${url}`);
 }
 
+const year = String(new Date().getFullYear());
+function pageH1(file) {
+  const html = readFileSync(file, "utf8");
+  return (html.match(/<h1[^>]*>(.*?)<\/h1>/is)?.[1] || "")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&#x27;|&apos;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"');
+}
+function expectPattern(file, label) {
+  if (!existsSync(file)) {
+    fail(`missing programmatic page ${label}`);
+    return;
+  }
+  const heading = pageH1(file);
+  if (!heading.includes("Free Air For Tires") || !heading.includes(year) || !heading.includes("Updated")) {
+    fail(`title pattern missing on ${label}: ${heading.slice(0, 140)}`);
+  }
+}
+
+const stateNames = new Map();
+const cityKeys = new Map();
+for (const loc of locations) {
+  stateNames.set(loc.stateSlug, loc.state);
+  const key = `${loc.stateSlug}/${loc.citySlug}`;
+  if (!cityKeys.has(key)) cityKeys.set(key, `${loc.city}, ${loc.stateCode}`);
+}
+for (const [slug, name] of stateNames) {
+  const file = join(out, "states", slug, "index.html");
+  expectPattern(file, `state ${slug}`);
+  if (existsSync(file) && !pageH1(file).includes(name)) fail(`state name missing in h1 ${slug}`);
+}
+for (const [key, label] of cityKeys) {
+  const file = join(out, "states", key, "index.html");
+  expectPattern(file, `city ${key}`);
+  if (existsSync(file) && !pageH1(file).includes(label.split(",")[0])) fail(`city name missing in h1 ${key}`);
+}
+for (const slug of ["northeast", "southeast", "midwest", "southwest", "west"]) {
+  const file = join(out, "regions", slug, "index.html");
+  expectPattern(file, `region ${slug}`);
+  const url = `${origin}/regions/${slug}/`;
+  if (!locs.includes(url)) fail(`region missing from sitemap: ${slug}`);
+}
+if (!locs.includes(`${origin}/regions/`)) fail("regions hub missing from sitemap");
+if (!locs.includes(`${origin}/free-air/`)) fail("free-air hub missing from sitemap");
+if (!locs.includes(`${origin}/zips/`)) fail("zip hub missing from sitemap");
+if (!existsSync(join(out, "states", "california", "free", "index.html"))) fail("California free-air page missing");
+if (!existsSync(join(out, "states", "connecticut", "free", "index.html"))) fail("Connecticut free-air page missing");
+expectPattern(join(out, "free-air", "index.html"), "free-air hub");
+
+const parts = (url) => new URL(url).pathname.split("/").filter(Boolean);
+const placeUrls = locs.filter((url) => {
+  const bits = parts(url);
+  return bits.length === 4 && bits[0] === "states";
+});
+if (placeUrls.length < locations.length) fail(`expected one place page per listing in the sitemap, got ${placeUrls.length}`);
+const zipUrls = locs.filter((url) => /^\/zips\/\d{5}\/$/.test(new URL(url).pathname));
+if (zipUrls.length < 200) fail(`expected ZIP pages in the sitemap, got ${zipUrls.length}`);
+const sampleZip = zipUrls[0];
+if (sampleZip) expectPattern(urlToFile(sampleZip), "zip sample");
+
 if (errors.length) {
   console.error(errors.slice(0, 40).join("\n"));
   console.error(`${errors.length} validation error(s)`);

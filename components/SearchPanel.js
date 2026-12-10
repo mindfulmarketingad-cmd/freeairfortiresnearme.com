@@ -231,7 +231,7 @@ export default function SearchPanel() {
 
   return (
     <div className="search-panel" id="find">
-      <h2>Find free air near me</h2>
+      <p className="search-title">Search by ZIP or city</p>
       <form onSubmit={onSubmit} role="search">
         <label htmlFor="place-query">ZIP code or city</label>
         <div className="search-row">
@@ -240,7 +240,7 @@ export default function SearchPanel() {
             name="q"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="ZIP or city, such as 07102 or Austin, TX"
+            placeholder="ZIP or city"
             autoComplete="postal-code"
             enterKeyHint="search"
           />

@@ -2,13 +2,16 @@ import Link from "next/link";
 import AdSlot from "../components/AdSlot";
 import AirMap from "../components/AirMap";
 import JsonLd from "../components/JsonLd";
+import SearchPanel from "../components/SearchPanel";
+import { AIR_STATUS } from "../lib/brands";
 import { brandList, cityList, states } from "../lib/catalog";
+import { coveragePhrase, REGIONS, regionLocations } from "../lib/directory";
 import { guides } from "../lib/guides";
-import { SITE, SITE_NAME } from "../lib/site";
+import { LAST_CHECKED, SITE, SITE_NAME } from "../lib/site";
 
 const title = "Free Air for Tires Near Me | Find a Free Tire Pump";
 const description =
-  "Free air for tires near me. A map of gas stations with free air, tire shops that top off pressure, and the places a Google Maps export lists for free tire air.";
+  "Free air for tires near me. Search a ZIP code or city, or browse by region, state, chain, and ZIP. Gas stations, tire shops, and the label on each place.";
 
 export const metadata = {
   title,
@@ -20,7 +23,7 @@ export const metadata = {
 const faqs = [
   {
     q: "Where can I get free air for my tires?",
-    a: "Use the map. It starts on the whole country. Search a ZIP code or city, or use your location, and the list on the right follows the area you are looking at. In California and Connecticut, public fuel retailers also have a legal duty to provide air.",
+    a: "Search a ZIP code or city, or open the map and use your location. The list follows the area you are looking at. In California and Connecticut, public fuel retailers also have a legal duty to provide air.",
   },
   {
     q: "Do gas stations have to offer free air?",
@@ -30,6 +33,14 @@ const faqs = [
     q: "Why does the air machine ask for quarters?",
     a: "Outside those two states, a paid compressor is legal. Ask the cashier before you pay. In California and Connecticut, the statute still requires free air for the people it covers.",
   },
+];
+
+const browse = [
+  { href: "/regions/", title: "Regions", detail: "Northeast through the West" },
+  { href: "/states/", title: "States", detail: "Every state with a listing" },
+  { href: "/chains/", title: "Chains", detail: "Brands and their free-air policies" },
+  { href: "/free-air/", title: "Free air", detail: "Confirmed, chain policy, or state law" },
+  { href: "/zips/", title: "ZIP codes", detail: "Codes with several places" },
 ];
 
 export default function HomePage() {
@@ -75,25 +86,93 @@ export default function HomePage() {
     <>
       <link rel="preload" href="/data/map.json" as="fetch" crossOrigin="anonymous" />
       <JsonLd data={schema} />
-      <section className="map-stage" id="map">
-        <AirMap heading="Free air for tires near me" />
-      </section>
+      <div className="home-flow">
+        <section className="home-hero">
+          <div className="wrap home-hero-grid">
+            <div>
+              <p className="kicker">United States directory</p>
+              <h1>Free air for tires near me</h1>
+              <p className="lede">
+                {total.toLocaleString("en-US")} places across {coveragePhrase()} where a driver can look for air.
+                Search a ZIP code or city, then read the label on the place before you drive.
+              </p>
+              <p className="updated-line">Updated {LAST_CHECKED}. Source: Google Maps.</p>
+            </div>
+            <SearchPanel />
+          </div>
+        </section>
+        <section className="section section-tight home-browse">
+          <div className="wrap">
+            <h2>Browse the directory</h2>
+            <nav className="browse-index" aria-label="Browse">
+              {browse.map((item) => (
+                <Link key={item.href} href={item.href}>
+                  <strong>{item.title}</strong>
+                  <span>{item.detail}</span>
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </section>
+        <section className="map-stage map-embed home-map" id="map">
+          <AirMap heading="Places on the map" headingLevel={2} />
+        </section>
+      </div>
       <section className="section">
-        <div className="wrap prose">
-          <p className="lede">
-            {total.toLocaleString("en-US")} places across {states.length} states, from a Google Maps export for free
-            tire air and free air for tires. The map is the way to find free air near me: gas stations with free air,
-            tire shops that will check pressure, and other stops the export returned. If you are asking where you can
-            get free air for your tires, search a ZIP code or use your location, then read the note on the place before
-            you cross town.
-          </p>
+        <div className="wrap home-verify">
+          <div>
+            <h2>How a place is checked</h2>
+            <p>
+              Each card keeps the name, address, phone, and hours from the Google Maps listing, plus the date it was
+              checked ({LAST_CHECKED}). Permanently closed businesses are left off. A temporarily closed place stays
+              and says so.
+            </p>
+            <p>
+              The label is not a visit from this morning. Call if the drive is long. A hose can be out of service even
+              when the law or the chain policy says the air should be free.
+            </p>
+            <p>
+              <Link href="/about/">Read how the directory is built</Link>
+            </p>
+          </div>
+          <div>
+            <h2>What the labels mean</h2>
+            <ul className="label-key">
+              {Object.entries(AIR_STATUS).map(([key, status]) => (
+                <li key={key}>
+                  <i style={{ background: status.color }} />
+                  <span>
+                    <strong>{status.label}</strong>
+                    {status.hint}
+                  </span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+        <div className="wrap">
           <AdSlot />
         </div>
       </section>
       <section className="section section-paper">
         <div className="wrap">
-          <h2>By state</h2>
-          <p>The states with the most listings. <Link href="/states/">Every state</Link>.</p>
+          <h2>Regions</h2>
+          <div className="state-grid">
+            {REGIONS.map((region) => {
+              const count = regionLocations(region).length;
+              if (!count) return null;
+              return (
+                <Link key={region.slug} href={`/regions/${region.slug}/`} className="state-card">
+                  <strong>{region.name}</strong>
+                  <span>{count.toLocaleString("en-US")} places</span>
+                </Link>
+              );
+            })}
+          </div>
+          <h2>States with the most places</h2>
+          <p>
+            <Link href="/states/">Every state</Link>
+          </p>
           <div className="state-grid">
             {featured.map((state) => (
               <Link key={state.slug} href={`/states/${state.slug}/`} className="state-card">
@@ -106,7 +185,7 @@ export default function HomePage() {
       </section>
       <section className="section">
         <div className="wrap">
-          <h2>Popular cities</h2>
+          <h2>Cities</h2>
           <div className="state-grid">
             {popular.map((city) => (
               <Link key={`${city.stateSlug}-${city.slug}`} href={`/states/${city.stateSlug}/${city.slug}/`} className="state-card">
@@ -119,9 +198,9 @@ export default function HomePage() {
       </section>
       <section className="section section-paper">
         <div className="wrap">
-          <h2>By chain</h2>
+          <h2>Chains</h2>
           <p>
-            Brands that actually appear in this export. A chain page is not a full store locator.{" "}
+            A chain page is the stores of that brand in this directory, not every location the company operates.{" "}
             <Link href="/chains/">All chains</Link>.
           </p>
           <div className="card-grid">

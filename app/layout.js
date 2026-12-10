@@ -1,6 +1,7 @@
 import { Fraunces, Source_Sans_3 } from "next/font/google";
 import Footer from "../components/Footer";
 import Header from "../components/Header";
+import TrustBar from "../components/TrustBar";
 import { SITE_NAME } from "../lib/site";
 import "./globals.css";
 
@@ -59,6 +60,7 @@ export default function RootLayout({ children }) {
           Skip to content
         </a>
         <Header />
+        <TrustBar />
         <main id="content">{children}</main>
         <Footer />
       </body>

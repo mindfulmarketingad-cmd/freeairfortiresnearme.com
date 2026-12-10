@@ -20,7 +20,7 @@ export default function TermsPage() {
         <p>Last updated December 10, 2026. By using this site you agree to these terms.</p>
         <h2>Listings are information, not a guarantee</h2>
         <p>
-          Places are included because they appeared in a Google Maps export for free tire air, or because a cited
+          Places are included because a Google Maps listing described free tire air, or because a cited
           company policy or statute describes free air for that kind of business. A listing can be wrong, closed for
           the afternoon, or missing a working hose. Hours, phone numbers, and ratings change. Check the source link
           on the card, and call the business if the trip is out of your way.
@@ -51,7 +51,7 @@ export default function TermsPage() {
         </p>
         <h2>Changes</h2>
         <p>
-          Pages can be updated as the dataset grows. The check date on a listing is the date that record was prepared,
+          Pages are updated as listings are checked. The date on a listing is the day that information was prepared,
           not a promise of a later visit.
         </p>
       </div>

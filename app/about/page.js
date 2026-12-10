@@ -1,11 +1,12 @@
 import Link from "next/link";
 import Breadcrumbs from "../../components/Breadcrumbs";
 import { states } from "../../lib/catalog";
+import { coveragePhrase } from "../../lib/directory";
 import { LAST_CHECKED, pageMeta } from "../../lib/site";
 
 const count = states.reduce((sum, state) => sum + state.locations.length, 0);
 const description =
-  "How Free Air for Tires Near Me is built: a Google Maps export via Outscraper, permanently closed places removed, and chain policies cited from the companies.";
+  "How Free Air for Tires Near Me is checked: Google Maps listings for free tire air, closed businesses removed, and chain policies cited from the companies.";
 
 export const metadata = pageMeta({
   title: "About This Directory",
@@ -25,20 +26,18 @@ export default function AboutPage() {
         </p>
         <h2>Where the listings come from</h2>
         <p>
-          The primary file is the site owner’s Outscraper export of Google Maps places in the categories “Free Tire
-          Air” and “Free Air For Tires.” The raw spreadsheet is not published. The site keeps a slim record: name,
-          address, city, county, state, ZIP, coordinates, phone, website, rating, review count, hours, a photo link,
-          category, the Google Maps link, and the place id. Photo URLs are hotlinked, not downloaded.
+          Places come from Google Maps listings for free tire air. Each card keeps the name, address, city, state, ZIP,
+          phone, hours, and a link back to the map listing. Photos stay on Google’s servers. Permanently closed
+          businesses are left off. A temporarily closed place stays, and the card says so.
         </p>
         <p>
-          Permanently closed businesses were removed. Temporarily closed places stay, with that status on the card.
-          The check date on every listing is {LAST_CHECKED}. The current build has {count.toLocaleString("en-US")} places
-          in {states.length} states.
+          The check date on every listing is {LAST_CHECKED}. This edition has {count.toLocaleString("en-US")} places
+          across {coveragePhrase()}.
         </p>
         <p>
-          Chain pages are separate. They describe a policy only when the company publishes it, and they link the
-          source. Locations on those pages are the export rows whose names match that company, such as “Discount Tire”
-          or “America’s Tire,” not every shop with a similar phrase in the name.
+          Chain pages describe a free-air policy only when the company publishes one, and they link that page.
+          The stores listed are the ones whose names match that company, such as “Discount Tire” or “America’s Tire,”
+          not every shop with a similar phrase in the name.
         </p>
         <h2>What a listing does not mean</h2>
         <p>
@@ -49,8 +48,6 @@ export default function AboutPage() {
         </p>
         <p>
           <Link href="/add-a-location/">Add a location</Link> if you have a public source for a place that is missing.
-          The generator can also merge OpenStreetMap or chain-locator files later. Those records are labeled with
-          their own source and deduped against this export.
         </p>
       </div>
     </section>
