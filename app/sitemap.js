@@ -1,0 +1,25 @@
+import { allCities, brandList, indexable, states } from "../lib/catalog";
+import { guides } from "../lib/guides";
+import { LAST_CHECKED_ISO, SITE } from "../lib/site";
+
+export const dynamic = "force-static";
+
+export default function sitemap() {
+  const paths = ["/", "/map/", "/states/", "/chains/", "/guides/", "/about/", "/contact/", "/privacy/", "/terms/", "/add-a-location/"];
+  for (const state of states) {
+    if (indexable(state.locations.length)) paths.push(`/states/${state.slug}/`);
+  }
+  for (const city of allCities()) {
+    if (indexable(city.locations.length)) paths.push(`/states/${city.stateSlug}/${city.slug}/`);
+  }
+  for (const brand of brandList()) {
+    if (indexable(brand.count)) paths.push(`/chains/${brand.id}/`);
+  }
+  for (const guide of guides) paths.push(`/guides/${guide.slug}/`);
+
+  return paths.map((path, index) => ({
+    url: `${SITE}${path === "/" ? "/" : path}`,
+    lastModified: LAST_CHECKED_ISO,
+    priority: index === 0 ? 1 : 0.7,
+  }));
+}

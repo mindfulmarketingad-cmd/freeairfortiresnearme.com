@@ -1,0 +1,43 @@
+import Link from "next/link";
+import { LAST_CHECKED } from "../lib/site";
+
+export default function Footer() {
+  return (
+    <footer className="site-footer">
+      <div className="wrap footer-grid">
+        <div>
+          <p className="footer-brand">FreeAir</p>
+          <p>
+            A directory of places that offer free air for tires. Listings come from a Google Maps export
+            checked {LAST_CHECKED}. Pumps break, and a listing is not a promise that the hose works today.
+          </p>
+        </div>
+        <div>
+          <p className="footer-label">Directory</p>
+          <Link href="/">Home</Link>
+          <Link href="/states/">States</Link>
+          <Link href="/chains/">Chains</Link>
+          <Link href="/add-a-location/">Add a location</Link>
+          <Link href="/map/">Map</Link>
+        </div>
+        <div>
+          <p className="footer-label">Guides</p>
+          <Link href="/guides/how-to-use-an-air-pump/">How to use an air pump</Link>
+          <Link href="/guides/correct-tire-pressure/">Correct tire pressure</Link>
+          <Link href="/guides/california-free-air-law/">California law</Link>
+          <Link href="/guides/connecticut-free-air-law/">Connecticut law</Link>
+        </div>
+        <div>
+          <p className="footer-label">Company</p>
+          <Link href="/about/">About</Link>
+          <Link href="/contact/">Contact</Link>
+          <Link href="/privacy/">Privacy</Link>
+          <Link href="/terms/">Terms</Link>
+        </div>
+      </div>
+      <div className="wrap footer-base">
+        <p>© {new Date().getFullYear()} Free Air for Tires Near Me. Not affiliated with the chains or agencies named here.</p>
+      </div>
+    </footer>
+  );
+}
