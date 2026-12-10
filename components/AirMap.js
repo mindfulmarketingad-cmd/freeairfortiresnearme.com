@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Supercluster from "supercluster";
 import { AIR_STATUS, FREE_STATUSES } from "../lib/brands";
+import { clusterMarkerHtml, clusterPixelSize, pumpMarkerHtml, PUMP_SVG, PumpMark } from "./pumpIcon";
 import "leaflet/dist/leaflet.css";
 
 const STATE_NAMES = {
@@ -55,19 +56,30 @@ function loadZcta() {
   return zctaPromise;
 }
 
+function prefersStill() {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
 function popupHtml(place) {
   const directions = `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`;
   const report = `/add-a-location/?name=${encodeURIComponent(place.name)}&city=${encodeURIComponent(place.city)}&state=${encodeURIComponent(place.stateCode)}`;
   const status = AIR_STATUS[place.status] || AIR_STATUS.unconfirmed;
+  const phone = place.phone ? String(place.phone).replace(/[^\d+]/g, "") : "";
   return `
     <div class="map-popup">
-      <strong>${esc(place.name)}</strong>
-      <span class="popup-status" style="color:${status.color}">${esc(status.label)}</span>
-      <p>${esc(place.address || "")}${place.address ? "<br>" : ""}${esc(place.city)}, ${esc(place.stateCode)}</p>
-      ${place.rating ? `<p>${esc(place.rating)} Google rating${place.reviews ? ` · ${esc(place.reviews)} reviews` : ""}</p>` : ""}
-      ${place.hours ? `<p>${esc(place.hours)}</p>` : ""}
-      <p><a href="${directions}" target="_blank" rel="noopener noreferrer">Directions</a>
-      · <a href="${report}">Report a change</a></p>
+      <span class="popup-pump" style="color:${status.color}">${PUMP_SVG}</span>
+      <div class="popup-body">
+        <strong>${esc(place.name)}</strong>
+        <span class="popup-status" style="color:${status.color}">${esc(status.label)}</span>
+        <p>${esc(place.address || "")}${place.address ? "<br>" : ""}${esc(place.city)}, ${esc(place.stateCode)}</p>
+        ${place.rating ? `<p class="popup-meta">${esc(place.rating)} Google rating${place.reviews ? ` · ${esc(place.reviews)} reviews` : ""}</p>` : ""}
+        ${place.hours ? `<p class="popup-meta">${esc(place.hours)}</p>` : ""}
+        <div class="popup-actions">
+          ${phone ? `<a href="tel:${phone}">Call</a>` : ""}
+          <a href="${directions}" target="_blank" rel="noopener noreferrer">Directions</a>
+          <a href="${report}">Report a change</a>
+        </div>
+      </div>
     </div>`;
 }
 
@@ -78,6 +90,7 @@ export default function AirMap({ heading }) {
   const pointsRef = useRef([]);
   const shownRef = useRef([]);
   const layerRef = useRef(null);
+  const markerKeyRef = useRef("");
   const refreshRef = useRef(() => {});
   const [query, setQuery] = useState("");
   const [freeOnly, setFreeOnly] = useState(false);
@@ -86,6 +99,7 @@ export default function AirMap({ heading }) {
   const [zoom, setZoom] = useState(4);
   const [message, setMessage] = useState("Loading the map…");
   const [ready, setReady] = useState(false);
+  const [view, setView] = useState("map");
 
   const visiblePoints = useMemo(() => {
     if (!freeOnly) return pointsRef.current;
@@ -102,16 +116,19 @@ export default function AirMap({ heading }) {
       const leaflet = await import("leaflet");
       if (!holder.alive || !canvasRef.current) return;
       const L = leaflet.default;
-      const map = L.map(canvasRef.current, { scrollWheelZoom: true, minZoom: 3 });
+      const map = L.map(canvasRef.current, { scrollWheelZoom: true, minZoom: 3, tapTolerance: 18 });
       holder.map = map;
       mapRef.current = map;
       L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
+        updateWhenIdle: true,
         attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       }).addTo(map);
       layerRef.current = L.layerGroup().addTo(map);
       map.fitBounds([[24.4, -125], [49.4, -66.8]]);
       map.on("moveend", () => refreshRef.current());
+      map.on("popupclose", () => refreshRef.current());
+      requestAnimationFrame(() => map.invalidateSize());
       setReady(true);
       setMessage("");
     })().catch(() => {
@@ -132,9 +149,11 @@ export default function AirMap({ heading }) {
       properties: { index },
       geometry: { type: "Point", coordinates: [place.lng, place.lat] },
     }));
-    const cluster = new Supercluster({ radius: 64, maxZoom: 16, minPoints: 4 });
+    const cluster = new Supercluster({ radius: 68, maxZoom: 16, minPoints: 4 });
     cluster.load(features);
     indexRef.current = cluster;
+    markerKeyRef.current = "";
+    mapRef.current?.closePopup();
     refreshRef.current();
   }, [visiblePoints, ready]);
 
@@ -150,36 +169,64 @@ export default function AirMap({ heading }) {
       [bounds.getWest(), bounds.getSouth(), bounds.getEast(), bounds.getNorth()],
       Math.round(zoomLevel),
     );
-    layer.clearLayers();
-    for (const feature of clusters) {
+    const signature = `${Math.round(zoomLevel)}:${clusters.map((feature) => (
+      feature.properties.cluster
+        ? `c${feature.properties.cluster_id}`
+        : `p${places[feature.properties.index]?.id || feature.properties.index}`
+    )).join(",")}`;
+    const popupOpen = Boolean(map._popup && map.hasLayer(map._popup));
+    if (!popupOpen && signature !== markerKeyRef.current) {
+      markerKeyRef.current = signature;
+      layer.clearLayers();
+      for (const feature of clusters) {
       const [lng, lat] = feature.geometry.coordinates;
       if (feature.properties.cluster) {
         const count = feature.properties.point_count;
+        const size = clusterPixelSize(count);
         const icon = L.divIcon({
-          className: "air-cluster",
-          html: `<span>${count}</span>`,
-          iconSize: [44, 44],
-          iconAnchor: [22, 22],
+          className: "pump-cluster",
+          html: clusterMarkerHtml(count),
+          iconSize: [size, size],
+          iconAnchor: [size / 2, size / 2],
         });
-        const marker = L.marker([lat, lng], { icon });
+        const marker = L.marker([lat, lng], {
+          icon,
+          title: `${count.toLocaleString("en-US")} places. Zoom in.`,
+          keyboard: true,
+        });
         marker.on("click", () => {
           const nextZoom = Math.min(cluster.getClusterExpansionZoom(feature.properties.cluster_id), 16);
-          map.flyTo([lat, lng], nextZoom);
+          if (prefersStill()) map.setView([lat, lng], nextZoom, { animate: false });
+          else map.flyTo([lat, lng], nextZoom);
         });
         marker.addTo(layer);
       } else {
         const place = places[feature.properties.index];
         if (!place) continue;
-        const color = (AIR_STATUS[place.status] || AIR_STATUS.unconfirmed).color;
+        const status = AIR_STATUS[place.status] || AIR_STATUS.unconfirmed;
         const icon = L.divIcon({
-          className: "air-marker",
-          html: `<span class="air-dot" style="background:${color}"></span>`,
-          iconSize: [16, 16],
-          iconAnchor: [8, 8],
-          popupAnchor: [0, -8],
+          className: "pump-marker",
+          html: pumpMarkerHtml(status.color),
+          iconSize: [44, 53],
+          iconAnchor: [19, 50],
+          popupAnchor: [2, -46],
         });
-        L.marker([lat, lng], { icon }).bindPopup(popupHtml(place)).addTo(layer);
+        L.marker([lat, lng], {
+          icon,
+          title: `${place.name} — ${status.label}`,
+          alt: `${place.name}, ${status.label}`,
+          keyboard: true,
+          riseOnHover: true,
+        }).bindPopup(popupHtml(place), {
+          maxWidth: 280,
+          minWidth: 180,
+          autoPanPadding: [24, 24],
+          autoPan: true,
+          keepInView: false,
+          className: "air-popup",
+        }).addTo(layer);
       }
+    }
     }
     const center = map.getCenter();
     const inside = places.filter((place) => bounds.contains([place.lat, place.lng]));
@@ -193,6 +240,33 @@ export default function AirMap({ heading }) {
     import("leaflet").then((leaflet) => refresh(leaflet.default));
   };
 
+  useEffect(() => {
+    if (!ready) return;
+    const onResize = () => mapRef.current?.invalidateSize();
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [ready]);
+
+  useEffect(() => {
+    if (!ready || view !== "map") return;
+    const id = requestAnimationFrame(() => {
+      mapRef.current?.invalidateSize();
+      refreshRef.current();
+    });
+    return () => cancelAnimationFrame(id);
+  }, [view, ready]);
+
+  function showOnMap(apply) {
+    setView("map");
+    requestAnimationFrame(() => {
+      const map = mapRef.current;
+      if (!map) return;
+      map.invalidateSize();
+      map.stop();
+      apply(map);
+    });
+  }
+
   async function search(event) {
     event.preventDefault();
     const raw = String(new FormData(event.currentTarget).get("q") || query).trim();
@@ -202,22 +276,18 @@ export default function AirMap({ heading }) {
       try {
         const zcta = await loadZcta();
         const point = zcta[raw];
-        const map = mapRef.current;
-        if (!point || !map) {
+        if (!point || !mapRef.current) {
           setMessage("That ZIP is not in the national centroid file.");
           return;
         }
         const lat = Number(point[0]);
         const lng = Number(point[1]);
-        map.invalidateSize();
-        map.stop();
-        map.setView([lat, lng], 12, { animate: false });
+        showOnMap((map) => map.setView([lat, lng], 12, { animate: false }));
       } catch {
         setMessage("The ZIP lookup did not load.");
       }
       return;
     }
-    const map = mapRef.current;
     let city = raw;
     let code = "";
     if (raw.includes(",")) {
@@ -237,7 +307,7 @@ export default function AirMap({ heading }) {
       } else if (tail && parts.length === 1) {
         const statewide = visiblePoints.filter((place) => place.stateCode === tail);
         if (statewide.length) {
-          fitTo(map, statewide);
+          fitTo(statewide);
           return;
         }
       }
@@ -253,19 +323,19 @@ export default function AirMap({ heading }) {
       setMessage("No listing matched that city or address.");
       return;
     }
-    fitTo(map, matches);
+    fitTo(matches);
   }
 
-  function fitTo(map, matches) {
-    if (matches.length === 1) {
-      map.invalidateSize();
-      map.stop();
-      map.setView([matches[0].lat, matches[0].lng], 14, { animate: false });
-      return;
-    }
-    const lats = matches.map((place) => place.lat);
-    const lngs = matches.map((place) => place.lng);
-    map.fitBounds([[Math.min(...lats), Math.min(...lngs)], [Math.max(...lats), Math.max(...lngs)]], { maxZoom: 12, padding: [24, 24] });
+  function fitTo(matches) {
+    showOnMap((map) => {
+      if (matches.length === 1) {
+        map.setView([matches[0].lat, matches[0].lng], 14, { animate: false });
+        return;
+      }
+      const lats = matches.map((place) => place.lat);
+      const lngs = matches.map((place) => place.lng);
+      map.fitBounds([[Math.min(...lats), Math.min(...lngs)], [Math.max(...lats), Math.max(...lngs)]], { maxZoom: 12, padding: [24, 24] });
+    });
   }
 
   function locate() {
@@ -278,9 +348,7 @@ export default function AirMap({ heading }) {
     navigator.geolocation.getCurrentPosition(
       (position) => {
         setMessage("");
-        map.invalidateSize();
-        map.stop();
-        map.setView([position.coords.latitude, position.coords.longitude], 12, { animate: false });
+        showOnMap((next) => next.setView([position.coords.latitude, position.coords.longitude], 12, { animate: false }));
       },
       () => setMessage("Location was blocked or timed out. Search by ZIP or city."),
       { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 },
@@ -290,7 +358,7 @@ export default function AirMap({ heading }) {
   const zoomNote = inView > 80 || zoom < 6 ? " · zoom in for details" : "";
 
   return (
-    <div className="map-shell">
+    <div className={`map-shell${view === "list" ? " is-list" : ""}`}>
       <div className="map-main">
         <div className="map-toolbar">
           <h1>{heading}</h1>
@@ -301,27 +369,44 @@ export default function AirMap({ heading }) {
               name="q"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="ZIP or address"
+              placeholder="ZIP, city, or address"
               autoComplete="postal-code"
+              enterKeyHint="search"
             />
             <button className="button button-navy" type="submit">Go</button>
-            <button className="button" type="button" onClick={locate}>Use my location</button>
+            <button className="button locate" type="button" onClick={locate}>Use my location</button>
             <label className="free-only">
               <input type="checkbox" checked={freeOnly} onChange={(event) => setFreeOnly(event.target.checked)} />
               Free only
             </label>
           </form>
+          <div className="view-switch" role="tablist" aria-label="Map or list">
+            <button type="button" role="tab" id="tab-map" aria-controls="map-panel" aria-selected={view === "map"} onClick={() => setView("map")}>
+              Map
+            </button>
+            <button type="button" role="tab" id="tab-list" aria-controls="list-panel" aria-selected={view === "list"} onClick={() => setView("list")}>
+              List{inView ? ` · ${inView.toLocaleString("en-US")}` : ""}
+            </button>
+          </div>
         </div>
-        <div ref={canvasRef} className="map-canvas" />
-        <p className="map-count">{inView.toLocaleString("en-US")} spots in view{zoomNote}</p>
-        {message ? <p className="map-message">{message}</p> : null}
+        <ul className="legend legend-scroll" aria-label="Marker colors">
+          {Object.entries(AIR_STATUS).map(([key, status]) => (
+            <li key={key}>
+              <PumpMark color={status.color} />
+              {status.label}
+            </li>
+          ))}
+        </ul>
+        <div ref={canvasRef} className="map-canvas" id="map-panel" />
+        <p className="map-count" aria-live="polite">{inView.toLocaleString("en-US")} spots in view{zoomNote}</p>
+        {message ? <p className="map-message" role="status">{message}</p> : null}
       </div>
-      <aside className="map-side" aria-label="Places in the current map view">
+      <aside className="map-side" id="list-panel" role="tabpanel" aria-labelledby="tab-list" aria-label="Places in the current map view">
         <h2>In this area</h2>
         <ul className="legend">
           {Object.entries(AIR_STATUS).map(([key, status]) => (
             <li key={key}>
-              <i style={{ background: status.color }} />
+              <PumpMark color={status.color} />
               {status.label}
             </li>
           ))}
@@ -334,7 +419,7 @@ export default function AirMap({ heading }) {
             const report = `/add-a-location/?name=${encodeURIComponent(place.name)}&city=${encodeURIComponent(place.city)}&state=${encodeURIComponent(place.stateCode)}`;
             return (
               <li key={place.id}>
-                <span className="air-dot" style={{ background: status.color }} />
+                <PumpMark color={status.color} />
                 <div>
                   <strong>{place.name}</strong>
                   <span>{place.city}, {place.stateCode}</span>
