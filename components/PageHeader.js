@@ -5,7 +5,7 @@ export default function PageHeader({ kicker, title, lede, children }) {
     <header className="page-head">
       {kicker ? <p className="kicker">{kicker}</p> : null}
       <h1>{title}</h1>
-      <p className="updated-line">Updated {LAST_CHECKED}. Source: Google Maps export for free tire air.</p>
+      <p className="updated-line">Updated {LAST_CHECKED}. Source: Google Maps.</p>
       {lede ? <p className="lede">{lede}</p> : null}
       {children}
     </header>

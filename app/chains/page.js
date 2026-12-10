@@ -9,7 +9,7 @@ const title = `Free Air For Tires by Chain ${directoryYear()} Updated`;
 
 export const metadata = pageMeta({
   title,
-  description: `${title}. Counts are the matching names in the Google Maps export, not a full store locator.`,
+  description: `${title}. Counts are the stores of that brand in this directory, not every store the company operates.`,
   path: "/chains/",
 });
 
@@ -22,9 +22,9 @@ export default function ChainsPage() {
         <h1>{title}</h1>
         <p className="updated-line">Updated {LAST_CHECKED}. A chain page is not the company’s full store list.</p>
         <p className="lede">
-          These are the brands in the current export, not a claim that every store of that brand has a working hose.
-          Discount Tire, Les Schwab, QuikTrip, Costco, and Stewart’s Shops have a policy on their own sites. The other
-          pages are the matching names from the Google Maps free-air categories, grouped by state. {ABSENT_BRANDS.join(", ")} is not in this export, so there is no page for it.
+          These are brands with places in this directory, not a claim that every store has a working hose.
+          Discount Tire, Les Schwab, QuikTrip, Costco, and Stewart’s Shops publish a free-air policy on their own sites.
+          The other pages group matching store names by state. {ABSENT_BRANDS.join(", ")} is not listed, so there is no page for it.
         </p>
         <div className="state-grid">
           {brands.map((brand) => (

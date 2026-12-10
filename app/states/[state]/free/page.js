@@ -5,7 +5,7 @@ import Breadcrumbs from "../../../../components/Breadcrumbs";
 import JsonLd from "../../../../components/JsonLd";
 import PageHeader from "../../../../components/PageHeader";
 import { itemListSchema } from "../../../../lib/catalog";
-import { directoryTitle, freeStatePages, getFreeState, placePath, summarizeStatuses } from "../../../../lib/directory";
+import { directorySummary, directoryTitle, freeStatePages, getFreeState, placePath } from "../../../../lib/directory";
 import { kindLabel } from "../../../../lib/format";
 import { pageMeta, SITE } from "../../../../lib/site";
 
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }) {
   const title = directoryTitle(`${entry.state.name} free air`);
   return pageMeta({
     title,
-    description: `${title}. ${entry.locations.length} places with free air in the listing text, a chain policy, or state law. ${summarizeStatuses(entry.locations)}.`,
+    description: `${title}. ${directorySummary(entry.locations, entry.state.name)} These are the places marked free by listing text, a chain policy, or state law.`,
     path: `/states/${entry.state.slug}/free/`,
   });
 }
@@ -55,7 +55,7 @@ export default async function FreeStatePage({ params }) {
         <PageHeader
           kicker={state.name}
           title={title}
-          lede={`${list.length} places in ${state.name} are marked free by listing text, a published chain policy, or state law. ${summarizeStatuses(list)}. Tire shops without one of those signals are on the main state page.`}
+          lede={`${directorySummary(list, state.name)} Each of these places is marked free by its own listing text, a published chain policy, or state law. Tire shops without one of those reasons are on the main state page.`}
         />
         <p className="method-note">
           <Link href={`/states/${state.slug}/`}>All {state.name} listings</Link>

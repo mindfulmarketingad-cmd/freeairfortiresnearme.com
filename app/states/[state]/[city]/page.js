@@ -7,7 +7,7 @@ import ListingCard from "../../../../components/ListingCard";
 import PageHeader from "../../../../components/PageHeader";
 import StatRow from "../../../../components/StatRow";
 import { allCities, cityList, getCity, getState, indexable, itemListSchema, kindCounts } from "../../../../lib/catalog";
-import { chainsIn, directoryTitle, hasZipPage, regionForCode, summarizeStatuses } from "../../../../lib/directory";
+import { chainsIn, directorySummary, directoryTitle, hasZipPage, regionForCode } from "../../../../lib/directory";
 import { pageMeta, SITE } from "../../../../lib/site";
 
 export function generateStaticParams() {
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }) {
   if (!city) return {};
   const sample = city.locations[0]?.name;
   const title = directoryTitle(`${city.name}, ${city.stateCode}`);
-  const description = `${title}. ${city.locations.length} ${city.locations.length === 1 ? "place" : "places"}${sample ? `, including ${sample}` : ""}. ${summarizeStatuses(city.locations)}.`;
+  const description = `${title}. ${directorySummary(city.locations, city.name)}${sample ? ` Including ${sample}.` : ""}`;
   return pageMeta({
     title,
     description,
@@ -58,7 +58,7 @@ export default async function CityPage({ params }) {
         <PageHeader
           kicker={`${city.name}, ${state.name}`}
           title={directoryTitle(`${city.name}, ${city.stateCode}`)}
-          lede={`${city.locations.length} ${city.locations.length === 1 ? "place" : "places"} in ${city.name}: ${kinds.gas} gas ${kinds.gas === 1 ? "station" : "stations"}, ${kinds.tire} tire ${kinds.tire === 1 ? "shop" : "shops"}, and ${kinds.other} other. ${summarizeStatuses(city.locations)}. Call ahead if you are crossing town for a hose. Equipment goes out of service.`}
+          lede={`${directorySummary(city.locations, city.name)} Call ahead if you are crossing town for a hose. Equipment goes out of service.`}
         >
           <StatRow
             items={[

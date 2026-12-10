@@ -7,7 +7,7 @@ import ListingCard from "../../../components/ListingCard";
 import PageHeader from "../../../components/PageHeader";
 import StatRow from "../../../components/StatRow";
 import { itemListSchema, kindCounts } from "../../../lib/catalog";
-import { directoryTitle, getZip, summarizeStatuses, zipPages } from "../../../lib/directory";
+import { directorySummary, directoryTitle, getZip, zipPages } from "../../../lib/directory";
 import { pageMeta, SITE } from "../../../lib/site";
 
 export function generateStaticParams() {
@@ -24,7 +24,7 @@ export async function generateMetadata({ params }) {
   const title = directoryTitle(`ZIP ${entry.zip}`);
   return pageMeta({
     title,
-    description: `${title}. ${entry.locations.length} places${sample ? ` near ${sample.city}, ${sample.stateCode}` : ""}. ${summarizeStatuses(entry.locations)}.`,
+    description: `${title}. ${directorySummary(entry.locations, `ZIP ${entry.zip}`)}${sample ? ` Near ${sample.city}, ${sample.stateCode}.` : ""}`,
     path: `/zips/${entry.zip}/`,
   });
 }
@@ -51,7 +51,7 @@ export default async function ZipPage({ params }) {
         <PageHeader
           kicker="ZIP code"
           title={title}
-          lede={`${entry.locations.length} places use ZIP ${entry.zip}: ${kinds.gas} gas stations, ${kinds.tire} tire shops, and ${kinds.other} other. ${summarizeStatuses(entry.locations)}.`}
+          lede={directorySummary(entry.locations, `ZIP ${entry.zip}`)}
         >
           <StatRow
             items={[

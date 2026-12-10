@@ -83,7 +83,7 @@ function popupHtml(place) {
     </div>`;
 }
 
-export default function AirMap({ heading }) {
+export default function AirMap({ heading, headingLevel = 1 }) {
   const canvasRef = useRef(null);
   const mapRef = useRef(null);
   const indexRef = useRef(null);
@@ -361,7 +361,7 @@ export default function AirMap({ heading }) {
     <div className={`map-shell${view === "list" ? " is-list" : ""}`}>
       <div className="map-main">
         <div className="map-toolbar">
-          <h1>{heading}</h1>
+          {headingLevel === 2 ? <h2>{heading}</h2> : <h1>{heading}</h1>}
           <form className="map-search" onSubmit={search} role="search">
             <label className="sr-only" htmlFor="map-query">ZIP code, city, or address</label>
             <input

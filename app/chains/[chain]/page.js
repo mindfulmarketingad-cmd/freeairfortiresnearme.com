@@ -24,7 +24,7 @@ export async function generateMetadata({ params }) {
   const title = `Free Air For Tires at ${brand.name} ${directoryYear()} Updated`;
   const description = policy
     ? `${title}. ${policy.description}`
-    : `${title}. ${brand.count} ${brand.name} places from the Google Maps free-air export, grouped by state. Not a company-wide policy.`;
+    : `${title}. ${brand.count} ${brand.name} places in this directory, grouped by state. Not a company-wide policy.`;
   return pageMeta({
     title,
     description,
@@ -68,9 +68,8 @@ export default async function ChainPage({ params }) {
           ) : (
             <>
               <p>
-                {brand.count} places named {brand.name} are in the Google Maps export for Free Tire Air and Free Air
-                For Tires, checked {LAST_CHECKED}. The category is why they are listed. It is not a written promise
-                from {brand.name} that every store has free air, and this is not the company’s full store list.
+                {brand.count} places named {brand.name} are listed here, checked {LAST_CHECKED}. That is not a written
+                promise from {brand.name} that every store has free air, and it is not the company’s full store list.
               </p>
               <p>
                 On the map, public listings in California and Connecticut are marked as free by state law. Tire shops

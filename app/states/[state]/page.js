@@ -7,7 +7,7 @@ import PageHeader from "../../../components/PageHeader";
 import StatRow from "../../../components/StatRow";
 import StatusBreakdown from "../../../components/StatusBreakdown";
 import { cityList, getState, indexable, itemListSchema, kindCounts, states } from "../../../lib/catalog";
-import { chainsIn, directoryTitle, getFreeState, placePath, regionForCode, summarizeStatuses } from "../../../lib/directory";
+import { chainsIn, directorySummary, directoryTitle, getFreeState, placePath, regionForCode } from "../../../lib/directory";
 import { hoursSummary, kindLabel } from "../../../lib/format";
 import { pageMeta, SITE } from "../../../lib/site";
 
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }) {
     .slice(0, 3)
     .map((city) => city.name)
     .join(", ");
-  const description = `${directoryTitle(state.name)}. ${state.locations.length} places, including ${top}. ${summarizeStatuses(state.locations)}.`;
+  const description = `${directoryTitle(state.name)}. ${directorySummary(state.locations, state.name)} Including ${top}.`;
   return pageMeta({
     title: directoryTitle(state.name),
     description,
@@ -64,7 +64,7 @@ export default async function StatePage({ params }) {
         <PageHeader
           kicker={region ? region.name : state.code}
           title={directoryTitle(state.name)}
-          lede={`${state.locations.length.toLocaleString("en-US")} open places in ${cities.length} ${cities.length === 1 ? "city" : "cities"}: ${kinds.gas} gas stations, ${kinds.tire} tire shops, and ${kinds.other} other listings. ${summarizeStatuses(state.locations)}.${law} A city with fewer than three places is still listed here for drivers and kept out of the sitemap.`}
+          lede={`${directorySummary(state.locations, state.name)} They are spread across ${cities.length} ${cities.length === 1 ? "city" : "cities"}: ${kinds.gas} gas stations, ${kinds.tire} tire shops, and ${kinds.other} other stops.${law}`}
         >
           <StatRow
             items={[
@@ -87,7 +87,7 @@ export default async function StatePage({ params }) {
             </p>
             {chains.length ? (
               <p>
-                Chains in this export:{" "}
+                Chains listed here:{" "}
                 {chains.map((chain, index) => (
                   <span key={chain.id}>
                     {index ? ", " : ""}

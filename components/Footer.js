@@ -8,7 +8,7 @@ export default function Footer() {
         <div>
           <p className="footer-brand">FreeAir</p>
           <p>
-            A directory of places that offer free air for tires. Listings come from a Google Maps export
+            A directory of places that offer free air for tires. Listings come from Google Maps,
             checked {LAST_CHECKED}. Pumps break, and a listing is not a promise that the hose works today.
           </p>
         </div>

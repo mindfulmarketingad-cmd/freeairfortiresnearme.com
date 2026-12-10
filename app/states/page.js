@@ -8,7 +8,7 @@ const title = `Free Air For Tires by State ${directoryYear()} Updated`;
 
 export const metadata = pageMeta({
   title,
-  description: `${title}. ${coveragePhrase()} have listings from the Google Maps free-air export. Alaska and Rhode Island do not.`,
+  description: `${title}. ${coveragePhrase()} have at least one open place. Alaska and Rhode Island are not listed yet.`,
   path: "/states/",
 });
 
@@ -19,11 +19,10 @@ export default function StatesPage() {
       <div className="wrap">
         <Breadcrumbs items={[{ href: "/", label: "Home" }, { href: "/states/", label: "States" }]} />
         <h1>{title}</h1>
-        <p className="updated-line">Updated {LAST_CHECKED}. Source: Google Maps free-air export.</p>
+        <p className="updated-line">Updated {LAST_CHECKED}. Source: Google Maps.</p>
         <p className="lede">
-          {coveragePhrase()} have at least one open listing. {missing.join(" and ")} have none in this export.
-          A city page with fewer than three places stays out of the sitemap.{" "}
-          <Link href="/regions/">Browse by region</Link>.
+          {coveragePhrase()} have at least one open place. {missing.join(" and ")} are not listed yet.{" "}
+          <Link href="/regions/">Browse by region</Link> if you are crossing a state line.
         </p>
         <div className="state-grid">
           {states.map((state) => {

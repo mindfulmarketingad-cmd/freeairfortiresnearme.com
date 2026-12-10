@@ -14,7 +14,7 @@ import {
   regionLocations,
   REGIONS,
   regionStates,
-  summarizeStatuses,
+  directorySummary,
 } from "../../../lib/directory";
 import { pageMeta, SITE } from "../../../lib/site";
 
@@ -33,7 +33,7 @@ export async function generateMetadata({ params }) {
   const title = directoryTitle(region.name);
   return pageMeta({
     title,
-    description: `${title}. ${list.length} places. ${region.blurb} ${summarizeStatuses(list)}.`,
+    description: `${title}. ${region.blurb} ${directorySummary(list, `The ${region.name}`)}`,
     path: `/regions/${region.slug}/`,
   });
 }
@@ -64,7 +64,7 @@ export default async function RegionPage({ params }) {
             { href: path, label: region.name },
           ]}
         />
-        <PageHeader kicker="US region" title={title} lede={`${region.blurb} ${summarizeStatuses(list)}.`}>
+        <PageHeader kicker="US region" title={title} lede={`${region.blurb} ${directorySummary(list, `The ${region.name}`)}`}>
           <StatRow
             items={[
               { label: "Places", value: list.length.toLocaleString("en-US") },
@@ -78,9 +78,10 @@ export default async function RegionPage({ params }) {
           <StatusBreakdown list={list} />
           <div className="method-note">
             <p>
-              Free-air marks are listing text that says the air is free, a chain with a published free-air policy, or a
-              public fuel retailer in California or Connecticut. Tire shops are counted separately. Unconfirmed rows
-              came back in the free-air export without one of those signals.
+              A free-air mark means the place’s own text says the air is free, the chain publishes a free-air policy, or
+              the stop is a public fuel retailer in California or Connecticut. Tire shops are counted on their own,
+              because staff usually check pressure during store hours. Other places stay unconfirmed until one of those
+              things is true.
             </p>
             <p>
               <Link href="/states/">All states</Link>

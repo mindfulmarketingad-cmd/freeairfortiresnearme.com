@@ -8,7 +8,7 @@ const title = `Free Air For Tires by ZIP Code ${directoryYear()} Updated`;
 
 export const metadata = pageMeta({
   title,
-  description: `${title}. ZIP pages exist where at least three listings share a ZIP code in the Google Maps export.`,
+  description: `${title}. ZIP codes with at least three places in this directory.`,
   path: "/zips/",
 });
 
@@ -20,7 +20,7 @@ export default function ZipsPage() {
         <PageHeader
           kicker="ZIP codes"
           title={title}
-          lede={`${zipPages.length} ZIP codes have at least three places in this directory. A ZIP with one or two listings stays on its city page instead of getting a thin page of its own.`}
+          lede={`${zipPages.length} ZIP codes have at least three places. If a ZIP has only one or two, those places are on the city page.`}
         />
         <div className="state-grid">
           {zipPages.map((entry) => {

@@ -10,7 +10,7 @@ const title = `Free Air For Tires ${directoryYear()} Updated`;
 
 export const metadata = pageMeta({
   title,
-  description: `${title}. Places marked free by listing text, a published chain policy, or the California or Connecticut air law. Unconfirmed export rows are not included.`,
+  description: `${title}. Places where the listing says the air is free, the chain publishes a free pressure check, or California or Connecticut law requires it.`,
   path: "/free-air/",
 });
 
@@ -25,7 +25,7 @@ export default function FreeAirPage() {
         <PageHeader
           kicker="Free air"
           title={title}
-          lede="A place is counted here only when the listing text says the air is free, the chain publishes a free-air or free pressure-check policy, or it is a public fuel retailer in California or Connecticut. Tire shops and unconfirmed export rows stay on the state and city pages, with their own labels."
+          lede="These places are here because their own text says the air is free, the chain publishes a free pressure check, or California or Connecticut law requires free air at a public fuel stop. Tire shops and unconfirmed places stay on the state and city pages, with their own labels."
         >
           <StatRow
             items={[

@@ -8,7 +8,7 @@ const title = `Free Air For Tires by US Region ${directoryYear()} Updated`;
 
 export const metadata = pageMeta({
   title,
-  description: `${title}. Five regions cover every state in this directory, with counts taken from the Google Maps free-air export.`,
+  description: `${title}. Five regions cover the states in this directory: Northeast, Southeast, Midwest, Southwest, and West.`,
   path: "/regions/",
 });
 
@@ -20,7 +20,7 @@ export default function RegionsPage() {
         <PageHeader
           kicker="United States"
           title={title}
-          lede="Regions follow the way drivers talk about the country: Northeast, Southeast, Midwest, Southwest, and West. Each page only includes states that have listings in this export. Alaska and Rhode Island currently have none."
+          lede="Regions follow the way drivers talk about the country: Northeast, Southeast, Midwest, Southwest, and West. A region page lists the states that have places. Alaska and Rhode Island are not listed yet."
         />
         <div className="state-grid">
           {REGIONS.map((region) => {

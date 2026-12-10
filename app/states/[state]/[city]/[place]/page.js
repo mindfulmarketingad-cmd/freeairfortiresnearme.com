@@ -26,7 +26,7 @@ export async function generateMetadata({ params }) {
   const status = AIR_STATUS[loc.airStatus];
   return pageMeta({
     title,
-    description: `${title}. ${loc.address ? `${loc.address}, ` : ""}${loc.city}, ${loc.stateCode}. ${status ? status.label : "Listed in the free-air export"}. Checked ${loc.lastChecked}.`,
+    description: `${title}. ${loc.address ? `${loc.address}, ` : ""}${loc.city}, ${loc.stateCode}. ${status ? status.label : "Listed for free tire air"}. Checked ${loc.lastChecked}.`,
     path: placePath(loc),
   });
 }

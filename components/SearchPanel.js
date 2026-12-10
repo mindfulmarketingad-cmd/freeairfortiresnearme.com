@@ -231,7 +231,7 @@ export default function SearchPanel() {
 
   return (
     <div className="search-panel" id="find">
-      <h2>Find free air near me</h2>
+      <p className="search-title">Search by ZIP or city</p>
       <form onSubmit={onSubmit} role="search">
         <label htmlFor="place-query">ZIP code or city</label>
         <div className="search-row">
