@@ -15,10 +15,13 @@ export default function Footer() {
         <div>
           <p className="footer-label">Directory</p>
           <Link href="/">Home</Link>
-          <Link href="/states/">States</Link>
-          <Link href="/chains/">Chains</Link>
-          <Link href="/add-a-location/">Add a location</Link>
           <Link href="/map/">Map</Link>
+          <Link href="/states/">States</Link>
+          <Link href="/regions/">Regions</Link>
+          <Link href="/chains/">Chains</Link>
+          <Link href="/free-air/">Free air</Link>
+          <Link href="/zips/">ZIP codes</Link>
+          <Link href="/add-a-location/">Add a location</Link>
         </div>
         <div>
           <p className="footer-label">Guides</p>

@@ -3,6 +3,7 @@ import AdSlot from "../components/AdSlot";
 import AirMap from "../components/AirMap";
 import JsonLd from "../components/JsonLd";
 import { brandList, cityList, states } from "../lib/catalog";
+import { coveragePhrase, REGIONS, regionLocations } from "../lib/directory";
 import { guides } from "../lib/guides";
 import { SITE, SITE_NAME } from "../lib/site";
 
@@ -81,17 +82,29 @@ export default function HomePage() {
       <section className="section">
         <div className="wrap prose">
           <p className="lede">
-            {total.toLocaleString("en-US")} places across {states.length} states, from a Google Maps export for free
-            tire air and free air for tires. The map is the way to find free air near me: gas stations with free air,
-            tire shops that will check pressure, and other stops the export returned. If you are asking where you can
-            get free air for your tires, search a ZIP code or use your location, then read the note on the place before
-            you cross town.
+            {total.toLocaleString("en-US")} places across {coveragePhrase()}, from a Google Maps export for free
+            tire air and free air for tires. The map is the way to find free air near me: search a ZIP code or use
+            your location, then read the note on the place before you cross town. A listing is the export row plus a
+            status, not a promise that the hose works today.
           </p>
           <AdSlot />
         </div>
       </section>
       <section className="section section-paper">
         <div className="wrap">
+          <h2>By region</h2>
+          <div className="state-grid">
+            {REGIONS.map((region) => {
+              const count = regionLocations(region).length;
+              if (!count) return null;
+              return (
+                <Link key={region.slug} href={`/regions/${region.slug}/`} className="state-card">
+                  <strong>{region.name}</strong>
+                  <span>{count.toLocaleString("en-US")} places</span>
+                </Link>
+              );
+            })}
+          </div>
           <h2>By state</h2>
           <p>The states with the most listings. <Link href="/states/">Every state</Link>.</p>
           <div className="state-grid">

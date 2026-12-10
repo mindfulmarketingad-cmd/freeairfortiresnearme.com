@@ -1,17 +1,26 @@
 import { allCities, brandList, indexable, states } from "../lib/catalog";
+import { allPlaceParams, freeStatePages, REGIONS, regionLocations, zipPages } from "../lib/directory";
 import { guides } from "../lib/guides";
 import { LAST_CHECKED_ISO, SITE } from "../lib/site";
 
 export const dynamic = "force-static";
 
 export default function sitemap() {
-  const paths = ["/", "/map/", "/states/", "/chains/", "/guides/", "/about/", "/contact/", "/privacy/", "/terms/", "/add-a-location/"];
+  const paths = ["/", "/map/", "/states/", "/regions/", "/chains/", "/free-air/", "/zips/", "/guides/", "/about/", "/contact/", "/privacy/", "/terms/", "/add-a-location/"];
   for (const state of states) {
     if (indexable(state.locations.length)) paths.push(`/states/${state.slug}/`);
   }
   for (const city of allCities()) {
     if (indexable(city.locations.length)) paths.push(`/states/${city.stateSlug}/${city.slug}/`);
   }
+  for (const { state, city, place } of allPlaceParams()) {
+    paths.push(`/states/${state}/${city}/${place}/`);
+  }
+  for (const entry of freeStatePages()) paths.push(`/states/${entry.state.slug}/free/`);
+  for (const region of REGIONS) {
+    if (regionLocations(region).length) paths.push(`/regions/${region.slug}/`);
+  }
+  for (const entry of zipPages) paths.push(`/zips/${entry.zip}/`);
   for (const brand of brandList()) {
     if (indexable(brand.count)) paths.push(`/chains/${brand.id}/`);
   }

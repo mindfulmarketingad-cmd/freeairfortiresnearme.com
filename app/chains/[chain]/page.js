@@ -6,7 +6,9 @@ import JsonLd from "../../../components/JsonLd";
 import ListingCard from "../../../components/ListingCard";
 import { brandList, indexable, itemListSchema } from "../../../lib/catalog";
 import { getChain } from "../../../lib/chains";
-import { pageMeta, SITE } from "../../../lib/site";
+import PageHeader from "../../../components/PageHeader";
+import { directoryYear } from "../../../lib/directory";
+import { LAST_CHECKED, pageMeta, SITE } from "../../../lib/site";
 
 export function generateStaticParams() {
   return brandList().map((brand) => ({ chain: brand.id }));
@@ -19,11 +21,12 @@ export async function generateMetadata({ params }) {
   const brand = brandList().find((item) => item.id === slug);
   if (!brand) return {};
   const policy = getChain(slug);
+  const title = `Free Air For Tires at ${brand.name} ${directoryYear()} Updated`;
   const description = policy
-    ? policy.description
-    : `${brand.count} ${brand.name} places from the Google Maps free-air export, grouped by state. Not a company-wide policy.`;
+    ? `${title}. ${policy.description}`
+    : `${title}. ${brand.count} ${brand.name} places from the Google Maps free-air export, grouped by state. Not a company-wide policy.`;
   return pageMeta({
-    title: policy ? policy.title : `${brand.name} and free tire air`,
+    title,
     description,
     path: `/chains/${brand.id}/`,
     index: indexable(brand.count),
@@ -53,16 +56,20 @@ export default async function ChainPage({ params }) {
             { href: path, label: brand.name },
           ]}
         />
-        <header className="page-head prose">
-          <p className="kicker">{brand.count} in this directory</p>
-          <h1>{policy ? policy.title : `${brand.name} locations`}</h1>
+        <PageHeader
+          kicker={`${brand.count} in this directory`}
+          title={`Free Air For Tires at ${brand.name} ${directoryYear()} Updated`}
+        >
+          {policy ? <h2>{policy.title}</h2> : null}
+        </PageHeader>
+        <div className="prose">
           {policy ? (
             policy.paragraphs.map((paragraph) => <p key={paragraph}>{paragraph}</p>)
           ) : (
             <>
               <p>
                 {brand.count} places named {brand.name} are in the Google Maps export for Free Tire Air and Free Air
-                For Tires, checked December 10, 2026. The category is why they are listed. It is not a written promise
+                For Tires, checked {LAST_CHECKED}. The category is why they are listed. It is not a written promise
                 from {brand.name} that every store has free air, and this is not the company’s full store list.
               </p>
               <p>
@@ -75,7 +82,7 @@ export default async function ChainPage({ params }) {
           <p>
             Locations are grouped by state. <Link href={`/states/`}>Browse every state</Link> for places that are not this brand.
           </p>
-        </header>
+        </div>
         {policy ? (
           <>
             <h2>Sources</h2>

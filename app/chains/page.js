@@ -2,14 +2,14 @@ import Link from "next/link";
 import Breadcrumbs from "../../components/Breadcrumbs";
 import { brandList } from "../../lib/catalog";
 import { ABSENT_BRANDS } from "../../lib/brands";
-import { pageMeta } from "../../lib/site";
+import { directoryYear } from "../../lib/directory";
+import { LAST_CHECKED, pageMeta } from "../../lib/site";
 
-const description =
-  "Chains and tire brands in the free-air directory, with a count for each and a page that lists their locations by state.";
+const title = `Free Air For Tires by Chain ${directoryYear()} Updated`;
 
 export const metadata = pageMeta({
-  title: "Free Air by Chain",
-  description,
+  title,
+  description: `${title}. Counts are the matching names in the Google Maps export, not a full store locator.`,
   path: "/chains/",
 });
 
@@ -19,7 +19,8 @@ export default function ChainsPage() {
     <section className="section">
       <div className="wrap">
         <Breadcrumbs items={[{ href: "/", label: "Home" }, { href: "/chains/", label: "By chain" }]} />
-        <h1>Free air by chain</h1>
+        <h1>{title}</h1>
+        <p className="updated-line">Updated {LAST_CHECKED}. A chain page is not the company’s full store list.</p>
         <p className="lede">
           These are the brands in the current export, not a claim that every store of that brand has a working hose.
           Discount Tire, Les Schwab, QuikTrip, Costco, and Stewart’s Shops have a policy on their own sites. The other

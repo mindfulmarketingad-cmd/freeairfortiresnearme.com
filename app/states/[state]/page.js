@@ -3,9 +3,13 @@ import { notFound } from "next/navigation";
 import AdSlot from "../../../components/AdSlot";
 import Breadcrumbs from "../../../components/Breadcrumbs";
 import JsonLd from "../../../components/JsonLd";
+import PageHeader from "../../../components/PageHeader";
+import StatRow from "../../../components/StatRow";
+import StatusBreakdown from "../../../components/StatusBreakdown";
 import { cityList, getState, indexable, itemListSchema, kindCounts, states } from "../../../lib/catalog";
+import { chainsIn, directoryTitle, getFreeState, placePath, regionForCode, summarizeStatuses } from "../../../lib/directory";
 import { hoursSummary, kindLabel } from "../../../lib/format";
-import { LAST_CHECKED, pageMeta, SITE } from "../../../lib/site";
+import { pageMeta, SITE } from "../../../lib/site";
 
 export function generateStaticParams() {
   return states.map((state) => ({ state: state.slug }));
@@ -21,9 +25,9 @@ export async function generateMetadata({ params }) {
     .slice(0, 3)
     .map((city) => city.name)
     .join(", ");
-  const description = `${state.locations.length} places for free tire air in ${state.name}, including ${top}. Addresses, hours, and sources checked ${LAST_CHECKED}.`;
+  const description = `${directoryTitle(state.name)}. ${state.locations.length} places, including ${top}. ${summarizeStatuses(state.locations)}.`;
   return pageMeta({
-    title: `Free Air for Tires in ${state.name}`,
+    title: directoryTitle(state.name),
     description,
     path: `/states/${state.slug}/`,
     index: indexable(state.locations.length),
@@ -37,6 +41,9 @@ export default async function StatePage({ params }) {
   const cities = cityList(state);
   const kinds = kindCounts(state.locations);
   const path = `/states/${state.slug}/`;
+  const region = regionForCode(state.code);
+  const free = getFreeState(state.slug);
+  const chains = chainsIn(state.locations);
   const law =
     state.code === "CA"
       ? " Public service stations here must offer free air to customers who buy fuel."
@@ -54,19 +61,44 @@ export default async function StatePage({ params }) {
             { href: path, label: state.name },
           ]}
         />
-        <header className="page-head">
-          <p className="kicker">{state.code}</p>
-          <h1>Free air for tires in {state.name}</h1>
-          <p className="lede">
-            {state.locations.length} open places in {cities.length} {cities.length === 1 ? "city" : "cities"}:
-            {" "}
-            {kinds.gas} gas stations, {kinds.tire} tire shops, and {kinds.other} other listings.
-            {law} Listings were checked {LAST_CHECKED}. A short city list is still here for drivers, and it is kept
-            out of the public sitemap when it has fewer than three places.
-          </p>
-        </header>
-        {state.code === "CA" ? <p><Link href="/guides/california-free-air-law/">Read the California free-air law</Link></p> : null}
-        {state.code === "CT" ? <p><Link href="/guides/connecticut-free-air-law/">Read the Connecticut free-air law</Link></p> : null}
+        <PageHeader
+          kicker={region ? region.name : state.code}
+          title={directoryTitle(state.name)}
+          lede={`${state.locations.length.toLocaleString("en-US")} open places in ${cities.length} ${cities.length === 1 ? "city" : "cities"}: ${kinds.gas} gas stations, ${kinds.tire} tire shops, and ${kinds.other} other listings. ${summarizeStatuses(state.locations)}.${law} A city with fewer than three places is still listed here for drivers and kept out of the sitemap.`}
+        >
+          <StatRow
+            items={[
+              { label: "Places", value: state.locations.length.toLocaleString("en-US") },
+              { label: "Cities", value: cities.length.toLocaleString("en-US") },
+              { label: "Gas stations", value: kinds.gas.toLocaleString("en-US") },
+              { label: "Tire shops", value: kinds.tire.toLocaleString("en-US") },
+            ]}
+          />
+        </PageHeader>
+        <div className="split-note">
+          <StatusBreakdown list={state.locations} />
+          <div className="method-note">
+            <p>
+              {region ? <><Link href={`/regions/${region.slug}/`}>{region.name} region</Link>. </> : null}
+              {free ? <><Link href={`/states/${state.slug}/free/`}>Free-air places in {state.name}</Link>. </> : null}
+              {state.code === "CA" ? <><Link href="/guides/california-free-air-law/">California free-air law</Link>. </> : null}
+              {state.code === "CT" ? <><Link href="/guides/connecticut-free-air-law/">Connecticut free-air law</Link>. </> : null}
+              <Link href="/map/">Open the map</Link>.
+            </p>
+            {chains.length ? (
+              <p>
+                Chains in this export:{" "}
+                {chains.map((chain, index) => (
+                  <span key={chain.id}>
+                    {index ? ", " : ""}
+                    <Link href={`/chains/${chain.id}/`}>{chain.name}</Link> ({chain.count})
+                  </span>
+                ))}
+                .
+              </p>
+            ) : null}
+          </div>
+        </div>
         <AdSlot />
         <nav className="city-jump" aria-label="Cities">
           {cities.map((city) => (
@@ -84,7 +116,7 @@ export default async function StatePage({ params }) {
             <ul className="search-results">
               {city.locations.map((loc) => (
                 <li key={loc.id} id={`p-${loc.id}`}>
-                  <Link href={`/states/${state.slug}/${city.slug}/#p-${loc.id}`}>
+                  <Link href={placePath(loc)}>
                     <strong>{loc.name}</strong>
                     <span>
                       {kindLabel(loc.kind)}

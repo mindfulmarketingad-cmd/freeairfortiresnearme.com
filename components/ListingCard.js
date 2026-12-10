@@ -2,7 +2,8 @@ import Link from "next/link";
 import Photo from "./Photo";
 import { AIR_STATUS } from "../lib/brands";
 import { brandList } from "../lib/catalog";
-import { hoursSummary, kindLabel, telHref, thumbUrl } from "../lib/format";
+import { placePath } from "../lib/directory";
+import { directionsUrl, hoursSummary, kindLabel, telHref, thumbUrl } from "../lib/format";
 import { SOURCE_LABEL } from "../lib/site";
 
 const CHAIN_PAGES = new Set(brandList().map((brand) => brand.id));
@@ -22,7 +23,7 @@ export default function ListingCard({ loc, showCity = false }) {
             <Link href={`/chains/${loc.chain}/`}>Chain page</Link>
           ) : null}
         </div>
-        <h3>{loc.name}</h3>
+        <h3><Link href={placePath(loc)}>{loc.name}</Link></h3>
         <p className="address">
           {loc.address ? <>{loc.address}<br /></> : null}
           {showCity ? `${loc.city}, ` : null}
@@ -36,15 +37,12 @@ export default function ListingCard({ loc, showCity = false }) {
           {hours ? <span>{hours}</span> : null}
         </p>
         <p className="actions">
-          {loc.phone ? <a href={telHref(loc.phone)}>{loc.phone}</a> : null}
+          {loc.phone ? <a className="action-primary" href={telHref(loc.phone)}>Call</a> : null}
+          <a className="action-primary" href={directionsUrl(loc)} target="_blank" rel="noopener noreferrer">Directions</a>
+          <Link href={placePath(loc)}>Details</Link>
           {loc.website ? (
             <a href={loc.website} rel="noopener noreferrer">
               Website
-            </a>
-          ) : null}
-          {loc.locationLink ? (
-            <a href={loc.locationLink} rel="noopener noreferrer">
-              Google Maps
             </a>
           ) : null}
         </p>

@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Breadcrumbs from "../../components/Breadcrumbs";
 import { states } from "../../lib/catalog";
+import { coveragePhrase } from "../../lib/directory";
 import { LAST_CHECKED, pageMeta } from "../../lib/site";
 
 const count = states.reduce((sum, state) => sum + state.locations.length, 0);
@@ -33,7 +34,9 @@ export default function AboutPage() {
         <p>
           Permanently closed businesses were removed. Temporarily closed places stay, with that status on the card.
           The check date on every listing is {LAST_CHECKED}. The current build has {count.toLocaleString("en-US")} places
-          in {states.length} states.
+          across {coveragePhrase()}. County is blank on most rows in the export, so the site does not publish county
+          pages that would undercount a county. ZIP pages are limited to codes with at least three listings. Every
+          listing also has its own page.
         </p>
         <p>
           Chain pages are separate. They describe a policy only when the company publishes it, and they link the
