@@ -15,6 +15,7 @@ export const metadata = pageMeta({
 export default function MapPage() {
   return (
     <section className="map-stage">
+      <link rel="preload" href="/data/map.json" as="fetch" crossOrigin="anonymous" />
       <JsonLd
         data={{
           "@context": "https://schema.org",

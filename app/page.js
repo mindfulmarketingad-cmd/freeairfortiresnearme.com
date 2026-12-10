@@ -73,6 +73,7 @@ export default function HomePage() {
 
   return (
     <>
+      <link rel="preload" href="/data/map.json" as="fetch" crossOrigin="anonymous" />
       <JsonLd data={schema} />
       <section className="map-stage" id="map">
         <AirMap heading="Free air for tires near me" />

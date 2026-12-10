@@ -17,6 +17,12 @@ const sans = Source_Sans_3({
   variable: "--font-sans",
 });
 
+export const viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: "#ffffff",
+};
+
 export const metadata = {
   metadataBase: new URL("https://www.freeairfortiresnearme.com"),
   title: { default: SITE_NAME },
@@ -38,6 +44,9 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <head>
+        <link rel="preconnect" href="https://a.tile.openstreetmap.org" />
+        <link rel="preconnect" href="https://b.tile.openstreetmap.org" />
+        <link rel="preconnect" href="https://c.tile.openstreetmap.org" />
         <meta name="google-adsense-account" content="ca-pub-9332749804326149" />
         <script
           async
