@@ -86,36 +86,38 @@ export default function HomePage() {
     <>
       <link rel="preload" href="/data/map.json" as="fetch" crossOrigin="anonymous" />
       <JsonLd data={schema} />
-      <section className="home-hero">
-        <div className="wrap home-hero-grid">
-          <div>
-            <p className="kicker">United States directory</p>
-            <h1>Free air for tires near me</h1>
-            <p className="lede">
-              {total.toLocaleString("en-US")} places across {coveragePhrase()} where a driver can look for air.
-              Search a ZIP code or city, then read the label on the place before you drive.
-            </p>
-            <p className="updated-line">Updated {LAST_CHECKED}. Source: Google Maps.</p>
+      <div className="home-flow">
+        <section className="home-hero">
+          <div className="wrap home-hero-grid">
+            <div>
+              <p className="kicker">United States directory</p>
+              <h1>Free air for tires near me</h1>
+              <p className="lede">
+                {total.toLocaleString("en-US")} places across {coveragePhrase()} where a driver can look for air.
+                Search a ZIP code or city, then read the label on the place before you drive.
+              </p>
+              <p className="updated-line">Updated {LAST_CHECKED}. Source: Google Maps.</p>
+            </div>
+            <SearchPanel />
           </div>
-          <SearchPanel />
-        </div>
-      </section>
-      <section className="section section-tight">
-        <div className="wrap">
-          <h2>Browse the directory</h2>
-          <nav className="browse-index" aria-label="Browse">
-            {browse.map((item) => (
-              <Link key={item.href} href={item.href}>
-                <strong>{item.title}</strong>
-                <span>{item.detail}</span>
-              </Link>
-            ))}
-          </nav>
-        </div>
-      </section>
-      <section className="map-stage map-embed" id="map">
-        <AirMap heading="Places on the map" headingLevel={2} />
-      </section>
+        </section>
+        <section className="section section-tight home-browse">
+          <div className="wrap">
+            <h2>Browse the directory</h2>
+            <nav className="browse-index" aria-label="Browse">
+              {browse.map((item) => (
+                <Link key={item.href} href={item.href}>
+                  <strong>{item.title}</strong>
+                  <span>{item.detail}</span>
+                </Link>
+              ))}
+            </nav>
+          </div>
+        </section>
+        <section className="map-stage map-embed home-map" id="map">
+          <AirMap heading="Places on the map" headingLevel={2} />
+        </section>
+      </div>
       <section className="section">
         <div className="wrap home-verify">
           <div>

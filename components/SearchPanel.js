@@ -240,7 +240,7 @@ export default function SearchPanel() {
             name="q"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="ZIP or city, such as 07102 or Austin, TX"
+            placeholder="ZIP or city"
             autoComplete="postal-code"
             enterKeyHint="search"
           />

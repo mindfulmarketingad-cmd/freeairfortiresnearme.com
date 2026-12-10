@@ -14,7 +14,7 @@ import {
   regionLocations,
   REGIONS,
   regionStates,
-  directorySummary,
+  regionIntro,
 } from "../../../lib/directory";
 import { pageMeta, SITE } from "../../../lib/site";
 
@@ -33,7 +33,7 @@ export async function generateMetadata({ params }) {
   const title = directoryTitle(region.name);
   return pageMeta({
     title,
-    description: `${title}. ${region.blurb} ${directorySummary(list, `The ${region.name}`)}`,
+    description: `${title}. ${regionIntro(region, list)}`,
     path: `/regions/${region.slug}/`,
   });
 }
@@ -64,7 +64,7 @@ export default async function RegionPage({ params }) {
             { href: path, label: region.name },
           ]}
         />
-        <PageHeader kicker="US region" title={title} lede={`${region.blurb} ${directorySummary(list, `The ${region.name}`)}`}>
+        <PageHeader kicker="US region" title={title} lede={regionIntro(region, list)}>
           <StatRow
             items={[
               { label: "Places", value: list.length.toLocaleString("en-US") },

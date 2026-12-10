@@ -369,7 +369,7 @@ export default function AirMap({ heading, headingLevel = 1 }) {
               name="q"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="ZIP, city, or address"
+              placeholder="ZIP or city"
               autoComplete="postal-code"
               enterKeyHint="search"
             />
