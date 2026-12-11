@@ -228,6 +228,27 @@ if (!robots.includes(`${origin}/sitemap.xml`)) fail("robots.txt is missing the c
 const freeSample = readFileSync(join(out, "states", "california", "free", "index.html"), "utf8");
 if (/in California free air/i.test(freeSample)) fail("California free-air title is still awkward");
 
+let doublePeriods = 0;
+let mojibakePages = 0;
+const mojibake = /â€|Ã©|Ã¨|Ã±|Ã¡|Ã¼|Ã¶/;
+for (const file of htmlFiles) {
+  const html = readFileSync(file, "utf8");
+  const title = decodeHtml((html.match(/<title>(.*?)<\/title>/is) || [])[1] || "");
+  const description = metaContent(html, "description");
+  const heading = pageH1(file);
+  const visible = decodeHtml(html.replace(/<script[\s\S]*?<\/script>/gi, " ").replace(/<style[\s\S]*?<\/style>/gi, " "));
+  if (title.includes("..") || description.includes("..") || heading.includes("..") || visible.includes("..")) {
+    doublePeriods += 1;
+    if (doublePeriods <= 3) fail(`double period in ${file.replace(out, "")}`);
+  }
+  if (mojibake.test(html)) {
+    mojibakePages += 1;
+    if (mojibakePages <= 3) fail(`mojibake in ${file.replace(out, "")}`);
+  }
+}
+if (doublePeriods > 3) fail(`${doublePeriods} pages still contain a double period`);
+if (mojibakePages > 3) fail(`${mojibakePages} pages still contain mojibake`);
+
 if (errors.length) {
   console.error(errors.slice(0, 40).join("\n"));
   console.error(`${errors.length} validation error(s)`);

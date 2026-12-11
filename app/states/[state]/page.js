@@ -8,7 +8,7 @@ import StatRow from "../../../components/StatRow";
 import StatusBreakdown from "../../../components/StatusBreakdown";
 import { cityList, getState, indexable, itemListSchema, kindCounts, states } from "../../../lib/catalog";
 import { chainsIn, directorySummary, directoryTitle, getFreeState, placePath, regionForCode } from "../../../lib/directory";
-import { hoursSummary, kindLabel, plural } from "../../../lib/format";
+import { displayAddress, displayName, hoursSummary, kindLabel, plural, sentenceJoin } from "../../../lib/format";
 import { LAST_CHECKED, pageMeta, SITE } from "../../../lib/site";
 
 export function generateStaticParams() {
@@ -25,7 +25,10 @@ export async function generateMetadata({ params }) {
     .slice(0, 3)
     .map((city) => city.name)
     .join(", ");
-  const description = `${state.locations.length.toLocaleString("en-US")} places for tire air in ${state.name}, including ${top}. Updated ${LAST_CHECKED}.`;
+  const description = sentenceJoin([
+    `${state.locations.length.toLocaleString("en-US")} places for tire air in ${state.name}, including ${top}`,
+    `Updated ${LAST_CHECKED}`,
+  ]);
   return pageMeta({
     title: directoryTitle(state.name),
     description,
@@ -121,10 +124,10 @@ export default async function StatePage({ params }) {
               {city.locations.map((loc) => (
                 <li key={loc.id} id={`p-${loc.id}`}>
                   <Link href={placePath(loc)}>
-                    <strong>{loc.name}</strong>
+                    <strong>{displayName(loc.name)}</strong>
                     <span>
                       {kindLabel(loc.kind)}
-                      {loc.address ? ` · ${loc.address}` : ""}
+                      {loc.address ? ` · ${displayAddress(loc.address)}` : ""}
                       {loc.postalCode ? ` ${loc.postalCode}` : ""}
                       {hoursSummary(loc.hours) ? ` · ${hoursSummary(loc.hours)}` : ""}
                     </span>

@@ -7,7 +7,7 @@ import PageHeader from "../../../../../components/PageHeader";
 import { AIR_STATUS } from "../../../../../lib/brands";
 import { brandList, getCity, placeSchema } from "../../../../../lib/catalog";
 import { allPlaceParams, getPlace, hasZipPage, placePath, regionForCode } from "../../../../../lib/directory";
-import { directionsUrl, displayName, formatChecked, hoursSummary, kindLabel, telHref } from "../../../../../lib/format";
+import { directionsUrl, displayAddress, displayName, formatChecked, hoursSummary, kindLabel, repairText, telHref } from "../../../../../lib/format";
 import { placeDescription, placeTitle } from "../../../../../lib/seo";
 import { pageMeta, SITE, SOURCE_LABEL } from "../../../../../lib/site";
 
@@ -57,7 +57,7 @@ export default async function PlacePage({ params }) {
         <PageHeader
           kicker={`${kindLabel(loc.kind)} · ${status.label}`}
           title={title}
-          lede={loc.notes}
+          lede={repairText(loc.notes)}
         />
         <p className="actions place-actions">
           {loc.phone ? <a className="action-primary" href={telHref(loc.phone)}>Call {loc.phone}</a> : null}
@@ -69,7 +69,7 @@ export default async function PlacePage({ params }) {
           <div>
             <dt>Address</dt>
             <dd>
-              {loc.address ? <>{loc.address}<br /></> : null}
+              {loc.address ? <>{displayAddress(loc.address)}<br /></> : null}
               {loc.city}, {loc.stateCode} {loc.postalCode || ""}
               {loc.county ? <> · {loc.county}</> : null}
             </dd>
@@ -109,7 +109,7 @@ export default async function PlacePage({ params }) {
                 <li key={item.id}>
                   <Link href={placePath(item)}>
                     <strong>{displayName(item.name)}</strong>
-                    <span>{item.address ? `${item.address} · ` : ""}{AIR_STATUS[item.airStatus]?.label || "Listed"}</span>
+                    <span>{item.address ? `${displayAddress(item.address)} · ` : ""}{AIR_STATUS[item.airStatus]?.label || "Listed"}</span>
                   </Link>
                 </li>
               ))}

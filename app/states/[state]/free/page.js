@@ -6,7 +6,7 @@ import JsonLd from "../../../../components/JsonLd";
 import PageHeader from "../../../../components/PageHeader";
 import { itemListSchema } from "../../../../lib/catalog";
 import { freeStatePages, freeStateTitle, getFreeState, placePath } from "../../../../lib/directory";
-import { kindLabel, plural } from "../../../../lib/format";
+import { displayAddress, displayName, kindLabel, plural } from "../../../../lib/format";
 import { LAST_CHECKED, pageMeta, SITE } from "../../../../lib/site";
 
 export function generateStaticParams() {
@@ -73,10 +73,10 @@ export default async function FreeStatePage({ params }) {
               {city.locations.map((loc) => (
                 <li key={loc.id}>
                   <Link href={placePath(loc)}>
-                    <strong>{loc.name}</strong>
+                    <strong>{displayName(loc.name)}</strong>
                     <span>
                       {kindLabel(loc.kind)}
-                      {loc.address ? ` · ${loc.address}` : ""}
+                      {loc.address ? ` · ${displayAddress(loc.address)}` : ""}
                       {loc.postalCode ? ` ${loc.postalCode}` : ""}
                     </span>
                   </Link>

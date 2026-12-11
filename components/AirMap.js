@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import Supercluster from "supercluster";
 import { AIR_STATUS, FREE_STATUSES } from "../lib/brands";
+import { displayAddress, displayName } from "../lib/format";
 import { clusterMarkerHtml, clusterPixelSize, pumpMarkerHtml, PUMP_SVG, PumpMark } from "./pumpIcon";
 import "leaflet/dist/leaflet.css";
 
@@ -69,9 +70,9 @@ function popupHtml(place) {
     <div class="map-popup">
       <span class="popup-pump" style="color:${status.color}">${PUMP_SVG}</span>
       <div class="popup-body">
-        <strong>${esc(place.name)}</strong>
+        <strong>${esc(displayName(place.name))}</strong>
         <span class="popup-status" style="color:${status.color}">${esc(status.label)}</span>
-        <p>${esc(place.address || "")}${place.address ? "<br>" : ""}${esc(place.city)}, ${esc(place.stateCode)}</p>
+        <p>${esc(displayAddress(place.address || ""))}${place.address ? "<br>" : ""}${esc(place.city)}, ${esc(place.stateCode)}</p>
         ${place.rating ? `<p class="popup-meta">${esc(place.rating)} Google rating${place.reviews ? ` · ${esc(place.reviews)} reviews` : ""}</p>` : ""}
         ${place.hours ? `<p class="popup-meta">${esc(place.hours)}</p>` : ""}
         <div class="popup-actions">
@@ -213,8 +214,8 @@ export default function AirMap({ heading, headingLevel = 1 }) {
         });
         L.marker([lat, lng], {
           icon,
-          title: `${place.name} — ${status.label}`,
-          alt: `${place.name}, ${status.label}`,
+          title: `${displayName(place.name)} — ${status.label}`,
+          alt: `${displayName(place.name)}, ${status.label}`,
           keyboard: true,
           riseOnHover: true,
         }).bindPopup(popupHtml(place), {
@@ -316,7 +317,7 @@ export default function AirMap({ heading, headingLevel = 1 }) {
     const matches = visiblePoints.filter((place) => {
       if (code && place.stateCode !== code) return false;
       const cityName = place.city.toLowerCase();
-      const address = (place.address || "").toLowerCase();
+      const address = displayAddress(place.address || "").toLowerCase();
       return cityName.includes(needle) || address.includes(needle);
     });
     if (!matches.length) {
@@ -421,7 +422,7 @@ export default function AirMap({ heading, headingLevel = 1 }) {
               <li key={place.id}>
                 <PumpMark color={status.color} />
                 <div>
-                  <strong>{place.name}</strong>
+                  <strong>{displayName(place.name)}</strong>
                   <span>{place.city}, {place.stateCode}</span>
                   {place.phone ? <a href={`tel:${place.phone.replace(/[^\d+]/g, "")}`}>{place.phone}</a> : null}
                   {place.hours ? <span>{place.hours}</span> : null}

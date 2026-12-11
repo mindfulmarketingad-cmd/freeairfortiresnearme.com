@@ -3,7 +3,7 @@ import Photo from "./Photo";
 import { AIR_STATUS } from "../lib/brands";
 import { brandList } from "../lib/catalog";
 import { placePath } from "../lib/directory";
-import { directionsUrl, displayName, formatChecked, hoursSummary, kindLabel, telHref, thumbUrl } from "../lib/format";
+import { directionsUrl, displayAddress, displayName, formatChecked, hoursSummary, kindLabel, repairText, telHref, thumbUrl } from "../lib/format";
 import { SOURCE_LABEL } from "../lib/site";
 
 const CHAIN_PAGES = new Set(brandList().map((brand) => brand.id));
@@ -25,13 +25,13 @@ export default function ListingCard({ loc, showCity = false }) {
         </div>
         <h3><Link href={placePath(loc)}>{displayName(loc.name)}</Link></h3>
         <p className="address">
-          {loc.address ? <>{loc.address}<br /></> : null}
+          {loc.address ? <>{displayAddress(loc.address)}<br /></> : null}
           {showCity ? `${loc.city}, ` : null}
           {loc.stateCode}
           {loc.postalCode ? ` ${loc.postalCode}` : ""}
           {loc.county ? <span className="county"> · {loc.county}</span> : null}
         </p>
-        <p className="note">{loc.notes}</p>
+        <p className="note">{repairText(loc.notes)}</p>
         <p className="meta">
           {loc.rating ? <span>{loc.rating} Google rating{loc.reviews ? ` · ${loc.reviews} reviews` : ""}</span> : null}
           {hours ? <span>{hours}</span> : null}

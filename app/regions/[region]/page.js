@@ -16,6 +16,7 @@ import {
   regionStates,
   regionIntro,
 } from "../../../lib/directory";
+import { sentenceJoin } from "../../../lib/format";
 import { LAST_CHECKED, pageMeta, SITE } from "../../../lib/site";
 
 export function generateStaticParams() {
@@ -33,7 +34,10 @@ export async function generateMetadata({ params }) {
   const title = regionTitle(region.name);
   return pageMeta({
     title,
-    description: `${list.length.toLocaleString("en-US")} places in the ${region.name}, covering ${region.covers}. Updated ${LAST_CHECKED}.`,
+    description: sentenceJoin([
+      `${list.length.toLocaleString("en-US")} places in the ${region.name}, covering ${region.covers}`,
+      `Updated ${LAST_CHECKED}`,
+    ]),
     path: `/regions/${region.slug}/`,
   });
 }
