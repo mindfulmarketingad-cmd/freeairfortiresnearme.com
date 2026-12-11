@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AIR_STATUS, FREE_STATUSES } from "../lib/brands";
 import { displayAddress, displayName } from "../lib/format";
+import { CUSTOM_TILES, TILE_ATTRIBUTION, TILE_URL } from "../lib/tiles";
 import "leaflet/dist/leaflet.css";
 
 const STATE_NAMES = {
@@ -21,13 +22,6 @@ const STATE_NAMES = {
 };
 
 const NAME_TO_CODE = Object.fromEntries(Object.entries(STATE_NAMES).map(([code, name]) => [name.toLowerCase(), code]));
-
-// Basemap. Set NEXT_PUBLIC_TILE_URL in Vercel to use a keyed provider (e.g. CARTO); otherwise OpenStreetMap.
-const CUSTOM_TILES = Boolean(process.env.NEXT_PUBLIC_TILE_URL);
-const TILE_URL = process.env.NEXT_PUBLIC_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-const TILE_ATTRIBUTION = CUSTOM_TILES
-  ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
-  : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
