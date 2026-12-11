@@ -952,3 +952,5 @@ p { margin: 0 0 0.8rem; }
   .map-legend::-webkit-scrollbar { display: none; }
   .map-main .leaflet-bottom { bottom: 2.1rem; }
 }
+/* Soften OSM tiles toward a light, Zillow-like basemap so the dots stand out. */
+.base-tiles { filter: saturate(0.55) brightness(1.04) contrast(0.95); }

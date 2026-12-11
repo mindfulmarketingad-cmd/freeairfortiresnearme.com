@@ -155,12 +155,11 @@ export default function AirMap({ heading, headingLevel = 1 }) {
       L.control.zoom({ position: "bottomright" }).addTo(map);
       holder.map = map;
       mapRef.current = map;
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
+      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
         maxZoom: 19,
-        subdomains: "abcd",
         updateWhenIdle: true,
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
+        className: "base-tiles",
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
       }).addTo(map);
       rendererRef.current = L.canvas({ padding: 0.5, tolerance: 6 });
       layerRef.current = L.layerGroup().addTo(map);
