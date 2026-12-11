@@ -42,9 +42,11 @@ const ids = new Set();
 for (const loc of locations) {
   if (loc.status === "CLOSED_PERMANENTLY") fail(`closed listing kept: ${loc.name}`);
   if (!["outscraper", "osm", "chain"].includes(loc.source)) fail(`bad source on ${loc.name}`);
-  for (const field of ["name", "city", "state", "stateCode", "lat", "lng", "notes", "lastChecked", "id"]) {
+  for (const field of ["name", "city", "state", "stateCode", "lat", "lng", "lastChecked", "id"]) {
     if (loc[field] == null || loc[field] === "") fail(`missing ${field} on ${loc.name}`);
   }
+  if (typeof loc.notes !== "string") fail(`notes must be a string on ${loc.name}`);
+  if (/Listed in Google Maps results/.test(loc.notes)) fail(`boilerplate note on ${loc.name}`);
   if (ids.has(loc.id)) fail(`duplicate id ${loc.id}`);
   ids.add(loc.id);
 }

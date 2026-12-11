@@ -1,15 +1,15 @@
 "use client";
 
-export default function Photo({ src, alt }) {
+export default function Photo({ src, alt, className = "listing-photo", width = 480, height = 300, eager = false }) {
   if (!src) return null;
   return (
     <img
-      className="listing-photo"
+      className={className}
       src={src}
       alt={alt}
-      width="480"
-      height="300"
-      loading="lazy"
+      width={width}
+      height={height}
+      loading={eager ? "eager" : "lazy"}
       decoding="async"
       onError={(event) => {
         event.currentTarget.hidden = true;

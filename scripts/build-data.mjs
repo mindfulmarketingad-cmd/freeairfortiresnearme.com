@@ -156,7 +156,6 @@ function notesFor(record) {
   if (record.status === "CLOSED_TEMPORARILY") {
     parts.push("Google lists this place as temporarily closed.");
   }
-  parts.push(`Listed in Google Maps results for “${record.mapCategory}.”`);
   if (record.chain === "discount-tire") {
     parts.push("Discount Tire says its stores check and top off tire pressure for free during store hours, including tires bought elsewhere.");
   } else if (record.chain === "les-schwab") {

@@ -1065,3 +1065,15 @@ p { margin: 0 0 0.8rem; }
   .li-num { font-size: 1.9rem; }
   .listicle li { grid-template-columns: 2.6rem minmax(0, 1fr); }
 }
+.place-photo {
+  display: block;
+  width: 100%;
+  max-width: 900px;
+  height: auto;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  margin: 0.4rem 0 1.1rem;
+  border: 2px solid var(--rule);
+  box-shadow: var(--shadow);
+  background: var(--paper);
+}

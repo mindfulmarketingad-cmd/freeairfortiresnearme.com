@@ -31,7 +31,7 @@ export default function ListingCard({ loc, showCity = false }) {
           {loc.postalCode ? ` ${loc.postalCode}` : ""}
           {loc.county ? <span className="county"> · {loc.county}</span> : null}
         </p>
-        <p className="note">{repairText(loc.notes)}</p>
+        {loc.notes ? <p className="note">{repairText(loc.notes)}</p> : null}
         <p className="meta">
           {loc.rating ? <span>{loc.rating} Google rating{loc.reviews ? ` · ${loc.reviews} reviews` : ""}</span> : null}
           {hours ? <span>{hours}</span> : null}

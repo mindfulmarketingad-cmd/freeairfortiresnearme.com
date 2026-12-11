@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import Photo from "../../../../../components/Photo";
 import AdSlot from "../../../../../components/AdSlot";
 import Breadcrumbs from "../../../../../components/Breadcrumbs";
 import JsonLd from "../../../../../components/JsonLd";
@@ -41,6 +42,7 @@ export default async function PlacePage({ params }) {
   const nearby = (cityRecord?.locations || []).filter((item) => item.id !== loc.id).slice(0, 6);
   const title = placeTitle(loc);
   const path = placePath(loc);
+  const photo = String(loc.photo || loc.streetView || "").replace(/=w\d+-h\d+/, "=w1200-h750");
 
   return (
     <article className="section">
@@ -57,8 +59,18 @@ export default async function PlacePage({ params }) {
         <PageHeader
           kicker={`${kindLabel(loc.kind)} · ${status.label}`}
           title={title}
-          lede={repairText(loc.notes)}
+          lede={loc.notes ? repairText(loc.notes) : undefined}
         />
+        {photo ? (
+          <Photo
+            src={photo}
+            alt={`${displayName(loc.name)}, ${loc.city}, ${loc.stateCode}`}
+            className="place-photo"
+            width={1200}
+            height={750}
+            eager
+          />
+        ) : null}
         <p className="actions place-actions">
           {loc.phone ? <a className="action-primary" href={telHref(loc.phone)}>Call {loc.phone}</a> : null}
           <a className="action-primary" href={directionsUrl(loc)} target="_blank" rel="noopener noreferrer">Directions</a>
