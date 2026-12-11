@@ -8,7 +8,8 @@ import PageHeader from "../../../../components/PageHeader";
 import StatRow from "../../../../components/StatRow";
 import { allCities, cityList, getCity, getState, indexable, itemListSchema, kindCounts } from "../../../../lib/catalog";
 import { chainsIn, directorySummary, directoryTitle, hasZipPage, regionForCode } from "../../../../lib/directory";
-import { pageMeta, SITE } from "../../../../lib/site";
+import { displayName, sentenceJoin } from "../../../../lib/format";
+import { LAST_CHECKED, pageMeta, SITE } from "../../../../lib/site";
 
 export function generateStaticParams() {
   return allCities().map((city) => ({ state: city.stateSlug, city: city.slug }));
@@ -20,9 +21,12 @@ export async function generateMetadata({ params }) {
   const { state: stateSlug, city: citySlug } = await params;
   const city = getCity(stateSlug, citySlug);
   if (!city) return {};
-  const sample = city.locations[0]?.name;
+  const sample = city.locations[0]?.name ? displayName(city.locations[0].name) : "";
   const title = directoryTitle(`${city.name}, ${city.stateCode}`);
-  const description = `${title}. ${directorySummary(city.locations, city.name)}${sample ? ` Including ${sample}.` : ""}`;
+  const description = sentenceJoin([
+    `${city.locations.length.toLocaleString("en-US")} places for tire air in ${city.name}, ${city.stateCode}${sample ? `, including ${sample}` : ""}`,
+    `Updated ${LAST_CHECKED}`,
+  ]);
   return pageMeta({
     title,
     description,

@@ -2,6 +2,7 @@ import Link from "next/link";
 import Breadcrumbs from "../../components/Breadcrumbs";
 import { states } from "../../lib/catalog";
 import { coveragePhrase } from "../../lib/directory";
+import { sentenceJoin } from "../../lib/format";
 import { LAST_CHECKED, pageMeta } from "../../lib/site";
 
 const count = states.reduce((sum, state) => sum + state.locations.length, 0);
@@ -32,7 +33,7 @@ export default function AboutPage() {
         </p>
         <p>
           The check date on every listing is {LAST_CHECKED}. This edition has {count.toLocaleString("en-US")} places
-          across {coveragePhrase()}.
+          across {sentenceJoin([coveragePhrase()])}
         </p>
         <p>
           Chain pages describe a free-air policy only when the company publishes one, and they link that page.

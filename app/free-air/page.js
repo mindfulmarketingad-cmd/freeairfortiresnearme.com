@@ -4,13 +4,13 @@ import PageHeader from "../../components/PageHeader";
 import StatRow from "../../components/StatRow";
 import { directoryYear, freeIn, freeStatePages, statusCounts } from "../../lib/directory";
 import { locations } from "../../lib/catalog";
-import { pageMeta } from "../../lib/site";
+import { LAST_CHECKED, pageMeta } from "../../lib/site";
 
 const title = `Free Air For Tires ${directoryYear()} Updated`;
 
 export const metadata = pageMeta({
   title,
-  description: `${title}. Places where the listing says the air is free, the chain publishes a free pressure check, or California or Connecticut law requires it.`,
+  description: `Places where the listing says the air is free, the chain publishes a free pressure check, or California or Connecticut law requires it. Updated ${LAST_CHECKED}.`,
   path: "/free-air/",
 });
 
@@ -47,7 +47,7 @@ export default function FreeAirPage() {
           {pages.map((entry) => (
             <Link key={entry.state.slug} href={`/states/${entry.state.slug}/free/`} className="state-card">
               <strong>{entry.state.name}</strong>
-              <span>{entry.locations.length} free-air places</span>
+              <span>{entry.locations.length} free locations</span>
             </Link>
           ))}
         </div>

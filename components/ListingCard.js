@@ -3,7 +3,7 @@ import Photo from "./Photo";
 import { AIR_STATUS } from "../lib/brands";
 import { brandList } from "../lib/catalog";
 import { placePath } from "../lib/directory";
-import { directionsUrl, hoursSummary, kindLabel, telHref, thumbUrl } from "../lib/format";
+import { directionsUrl, displayAddress, displayName, formatChecked, hoursSummary, kindLabel, repairText, telHref, thumbUrl } from "../lib/format";
 import { SOURCE_LABEL } from "../lib/site";
 
 const CHAIN_PAGES = new Set(brandList().map((brand) => brand.id));
@@ -13,7 +13,7 @@ export default function ListingCard({ loc, showCity = false }) {
   const photo = thumbUrl(loc.photo || loc.streetView);
   return (
     <article className="listing" id={`p-${loc.id}`}>
-      <Photo src={photo} alt={`${loc.name} in ${loc.city}, ${loc.stateCode}`} />
+      <Photo src={photo} alt={`${displayName(loc.name)} in ${loc.city}, ${loc.stateCode}`} />
       <div className="listing-body">
         <div className="listing-kicker">
           <span>{kindLabel(loc.kind)}</span>
@@ -23,15 +23,15 @@ export default function ListingCard({ loc, showCity = false }) {
             <Link href={`/chains/${loc.chain}/`}>Chain page</Link>
           ) : null}
         </div>
-        <h3><Link href={placePath(loc)}>{loc.name}</Link></h3>
+        <h3><Link href={placePath(loc)}>{displayName(loc.name)}</Link></h3>
         <p className="address">
-          {loc.address ? <>{loc.address}<br /></> : null}
+          {loc.address ? <>{displayAddress(loc.address)}<br /></> : null}
           {showCity ? `${loc.city}, ` : null}
           {loc.stateCode}
           {loc.postalCode ? ` ${loc.postalCode}` : ""}
           {loc.county ? <span className="county"> · {loc.county}</span> : null}
         </p>
-        <p className="note">{loc.notes}</p>
+        <p className="note">{repairText(loc.notes)}</p>
         <p className="meta">
           {loc.rating ? <span>{loc.rating} Google rating{loc.reviews ? ` · ${loc.reviews} reviews` : ""}</span> : null}
           {hours ? <span>{hours}</span> : null}
@@ -47,7 +47,7 @@ export default function ListingCard({ loc, showCity = false }) {
           ) : null}
         </p>
         <p className="source-line">
-          Source: {SOURCE_LABEL[loc.source] || loc.source}. Last checked {loc.lastChecked}.
+          Source: {SOURCE_LABEL[loc.source] || loc.source}. Last checked {formatChecked(loc.lastChecked)}.
         </p>
       </div>
     </article>

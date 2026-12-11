@@ -8,7 +8,7 @@ import PageHeader from "../../../components/PageHeader";
 import StatRow from "../../../components/StatRow";
 import { itemListSchema, kindCounts } from "../../../lib/catalog";
 import { directorySummary, directoryTitle, getZip, zipPages } from "../../../lib/directory";
-import { pageMeta, SITE } from "../../../lib/site";
+import { LAST_CHECKED, pageMeta, SITE } from "../../../lib/site";
 
 export function generateStaticParams() {
   return zipPages.map((entry) => ({ zip: entry.zip }));
@@ -22,9 +22,10 @@ export async function generateMetadata({ params }) {
   if (!entry) return {};
   const sample = entry.locations[0];
   const title = directoryTitle(`ZIP ${entry.zip}`);
+  const near = sample ? ` near ${sample.city}, ${sample.stateCode}` : "";
   return pageMeta({
     title,
-    description: `${title}. ${directorySummary(entry.locations, `ZIP ${entry.zip}`)}${sample ? ` Near ${sample.city}, ${sample.stateCode}.` : ""}`,
+    description: `${entry.locations.length.toLocaleString("en-US")} places for tire air in ZIP ${entry.zip}${near}. Updated ${LAST_CHECKED}.`,
     path: `/zips/${entry.zip}/`,
   });
 }

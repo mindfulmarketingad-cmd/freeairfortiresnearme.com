@@ -9,14 +9,15 @@ import StatusBreakdown from "../../../components/StatusBreakdown";
 import { cityList, kindCounts } from "../../../lib/catalog";
 import {
   chainsIn,
-  directoryTitle,
+  regionTitle,
   freeIn,
   regionLocations,
   REGIONS,
   regionStates,
   regionIntro,
 } from "../../../lib/directory";
-import { pageMeta, SITE } from "../../../lib/site";
+import { sentenceJoin } from "../../../lib/format";
+import { LAST_CHECKED, pageMeta, SITE } from "../../../lib/site";
 
 export function generateStaticParams() {
   return REGIONS.filter((region) => regionLocations(region).length > 0).map((region) => ({ region: region.slug }));
@@ -30,10 +31,13 @@ export async function generateMetadata({ params }) {
   if (!region) return {};
   const list = regionLocations(region);
   if (!list.length) return {};
-  const title = directoryTitle(region.name);
+  const title = regionTitle(region.name);
   return pageMeta({
     title,
-    description: `${title}. ${regionIntro(region, list)}`,
+    description: sentenceJoin([
+      `${list.length.toLocaleString("en-US")} places in the ${region.name}, covering ${region.covers}`,
+      `Updated ${LAST_CHECKED}`,
+    ]),
     path: `/regions/${region.slug}/`,
   });
 }
@@ -51,7 +55,7 @@ export default async function RegionPage({ params }) {
     .sort((a, b) => b.locations.length - a.locations.length)
     .slice(0, 12);
   const chains = chainsIn(list).slice(0, 8);
-  const title = directoryTitle(region.name);
+  const title = regionTitle(region.name);
   const path = `/regions/${region.slug}/`;
 
   return (

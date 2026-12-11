@@ -2,13 +2,13 @@ import Link from "next/link";
 import Breadcrumbs from "../../components/Breadcrumbs";
 import PageHeader from "../../components/PageHeader";
 import { directoryYear, zipPages } from "../../lib/directory";
-import { pageMeta } from "../../lib/site";
+import { LAST_CHECKED, pageMeta } from "../../lib/site";
 
 const title = `Free Air For Tires by ZIP Code ${directoryYear()} Updated`;
 
 export const metadata = pageMeta({
   title,
-  description: `${title}. ZIP codes with at least three places in this directory.`,
+  description: `ZIP codes with at least three places for tire air. Smaller ZIPs stay on their city pages. Updated ${LAST_CHECKED}.`,
   path: "/zips/",
 });
 

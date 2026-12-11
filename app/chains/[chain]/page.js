@@ -22,9 +22,7 @@ export async function generateMetadata({ params }) {
   if (!brand) return {};
   const policy = getChain(slug);
   const title = `Free Air For Tires at ${brand.name} ${directoryYear()} Updated`;
-  const description = policy
-    ? `${title}. ${policy.description}`
-    : `${title}. ${brand.count} ${brand.name} places in this directory, grouped by state. Not a company-wide policy.`;
+  const description = `${brand.count.toLocaleString("en-US")} ${brand.name} ${brand.count === 1 ? "location" : "locations"} listed for tire air, grouped by state. Not every store the company operates. Updated ${LAST_CHECKED}.`;
   return pageMeta({
     title,
     description,

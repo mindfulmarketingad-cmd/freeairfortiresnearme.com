@@ -5,9 +5,9 @@ import Breadcrumbs from "../../../../components/Breadcrumbs";
 import JsonLd from "../../../../components/JsonLd";
 import PageHeader from "../../../../components/PageHeader";
 import { itemListSchema } from "../../../../lib/catalog";
-import { directorySummary, directoryTitle, freeStatePages, getFreeState, placePath } from "../../../../lib/directory";
-import { kindLabel } from "../../../../lib/format";
-import { pageMeta, SITE } from "../../../../lib/site";
+import { freeStatePages, freeStateTitle, getFreeState, placePath } from "../../../../lib/directory";
+import { displayAddress, displayName, kindLabel, plural } from "../../../../lib/format";
+import { LAST_CHECKED, pageMeta, SITE } from "../../../../lib/site";
 
 export function generateStaticParams() {
   return freeStatePages().map((entry) => ({ state: entry.state.slug }));
@@ -19,10 +19,10 @@ export async function generateMetadata({ params }) {
   const { state: slug } = await params;
   const entry = getFreeState(slug);
   if (!entry) return {};
-  const title = directoryTitle(`${entry.state.name} free air`);
+  const title = freeStateTitle(entry.state.name);
   return pageMeta({
     title,
-    description: `${title}. ${directorySummary(entry.locations, entry.state.name)} These are the places marked free by listing text, a chain policy, or state law.`,
+    description: `${entry.locations.length.toLocaleString("en-US")} free locations in ${entry.state.name}, where air is free by the listing text, a chain policy, or state law. Updated ${LAST_CHECKED}.`,
     path: `/states/${entry.state.slug}/free/`,
   });
 }
@@ -32,7 +32,7 @@ export default async function FreeStatePage({ params }) {
   const entry = getFreeState(slug);
   if (!entry) notFound();
   const { state, locations: list } = entry;
-  const title = directoryTitle(`${state.name} free air`);
+  const title = freeStateTitle(state.name);
   const path = `/states/${state.slug}/free/`;
   const cities = new Map();
   for (const loc of list) {
@@ -49,13 +49,13 @@ export default async function FreeStatePage({ params }) {
             { href: "/", label: "Home" },
             { href: "/free-air/", label: "Free air" },
             { href: `/states/${state.slug}/`, label: state.name },
-            { href: path, label: "Free air" },
+            { href: path, label: "Free locations" },
           ]}
         />
         <PageHeader
           kicker={state.name}
           title={title}
-          lede={`${directorySummary(list, state.name)} Each of these places is marked free by its own listing text, a published chain policy, or state law. Tire shops without one of those reasons are on the main state page.`}
+          lede={`${state.name} has ${plural(list.length, "free location", "free locations")}. Each one is marked by its own listing text, a published chain policy, or state law. Tire shops without one of those reasons stay on the main state page.`}
         />
         <p className="method-note">
           <Link href={`/states/${state.slug}/`}>All {state.name} listings</Link>
@@ -73,10 +73,10 @@ export default async function FreeStatePage({ params }) {
               {city.locations.map((loc) => (
                 <li key={loc.id}>
                   <Link href={placePath(loc)}>
-                    <strong>{loc.name}</strong>
+                    <strong>{displayName(loc.name)}</strong>
                     <span>
                       {kindLabel(loc.kind)}
-                      {loc.address ? ` · ${loc.address}` : ""}
+                      {loc.address ? ` · ${displayAddress(loc.address)}` : ""}
                       {loc.postalCode ? ` ${loc.postalCode}` : ""}
                     </span>
                   </Link>

@@ -2,13 +2,18 @@ import Link from "next/link";
 import Breadcrumbs from "../../components/Breadcrumbs";
 import { states } from "../../lib/catalog";
 import { coveragePhrase, directoryYear, regionForCode } from "../../lib/directory";
+import { sentenceJoin } from "../../lib/format";
 import { LAST_CHECKED, pageMeta } from "../../lib/site";
 
 const title = `Free Air For Tires by State ${directoryYear()} Updated`;
 
 export const metadata = pageMeta({
   title,
-  description: `${title}. ${coveragePhrase()} have at least one open place. Alaska and Rhode Island are not listed yet.`,
+  description: sentenceJoin([
+    `Tire air places in ${coveragePhrase()}`,
+    "Alaska and Rhode Island are not listed yet",
+    `Updated ${LAST_CHECKED}`,
+  ]),
   path: "/states/",
 });
 
