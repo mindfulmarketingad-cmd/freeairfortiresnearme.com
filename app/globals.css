@@ -935,7 +935,6 @@ p { margin: 0 0 0.8rem; }
 .header-find, .menu-button { text-decoration: none; text-transform: uppercase; letter-spacing: 0.04em; font-size: 0.86rem; font-weight: 800; }
 @media (max-width: 859px) {
   .trust-inner { gap: 0.1rem 0.8rem; font-size: 0.72rem; padding: 0.35rem 0; }
-  .trust-inner span:nth-child(2), .trust-inner span:nth-child(3) { display: none; }
   .brand-text small { font-size: 0.55rem; letter-spacing: 0.14em; white-space: nowrap; }
   .map-legend {
     left: 0;
