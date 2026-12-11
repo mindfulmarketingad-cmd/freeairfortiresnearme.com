@@ -1132,3 +1132,5 @@ p { margin: 0 0 0.8rem; }
 .data-table tbody tr:nth-child(even) { background: var(--paper); }
 .post-cta { display: grid; gap: 0.4rem; justify-items: start; border: 2px solid var(--rule); box-shadow: var(--shadow); background: var(--paper); padding: 1.1rem 1.2rem; margin: 1.6rem 0; }
 .post-cta strong { font-family: var(--font-display), "Arial Narrow", Impact, sans-serif; font-weight: 800; text-transform: uppercase; font-size: 1.7rem; line-height: 1; }
+.data-table th:first-child, .data-table td:first-child { text-align: left; }
+.data-table { max-width: 640px; }
