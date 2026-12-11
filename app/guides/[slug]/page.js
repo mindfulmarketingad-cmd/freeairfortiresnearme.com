@@ -85,6 +85,8 @@ export default async function GuidePage({ params }) {
           ))}
         </ul>
         <p>
+          {guide.slug === "california-free-air-law" ? <><Link href="/states/california/">Free air in California</Link>{" · "}</> : null}
+          {guide.slug === "connecticut-free-air-law" ? <><Link href="/states/connecticut/">Free air in Connecticut</Link>{" · "}</> : null}
           <Link href="/states/">Browse states</Link>
           {" · "}
           <Link href="/chains/">Chain policies</Link>

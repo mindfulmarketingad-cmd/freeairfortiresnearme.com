@@ -49,12 +49,6 @@ const COLOR_GUIDE = {
     evidence: "Only the Google Maps category. No sentence or policy backs it up yet.",
     action: "Call ahead if the drive is long, or pick a green, gold, or blue dot nearby instead.",
   },
-  paid: {
-    means:
-      "The listing text says the air costs money, usually a coin or card machine. It is shown so you do not drive across town expecting free air.",
-    evidence: "The listing describes paid or coin-operated air.",
-    action: "Have quarters or a card ready, or choose a free dot nearby.",
-  },
 };
 
 const faqs = [
@@ -64,11 +58,11 @@ const faqs = [
   },
   {
     q: "What do the dot colors mean?",
-    a: "Green is confirmed free by the business’s own listing. Gold is a chain with a published free-air policy. Blue is a gas station in California or Connecticut, where state law requires free air. Black is a tire shop where staff usually check pressure for free. Gray is unconfirmed. Red is paid air.",
+    a: "Green is confirmed free by the business’s own listing. Gold is a chain with a published free-air policy. Blue is a gas station in California or Connecticut, where state law requires free air. Black is a tire shop where staff usually check pressure for free. Gray is unconfirmed: listed for free air, but not yet backed by a listing sentence or chain policy.",
   },
   {
     q: "Which color should I trust the most?",
-    a: "Green first, then gold and blue, then black. Green comes from the place’s own words, gold from a company policy, and blue from a state law. A black tire-shop dot is usually free but depends on store hours and staff. Gray and red are the least certain for free air.",
+    a: "Green first, then gold and blue, then black. Green comes from the place’s own words, gold from a company policy, and blue from a state law. A black tire-shop dot is usually free but depends on store hours and staff. Gray is the least certain.",
   },
   {
     q: "Why are some dots gray?",
@@ -76,7 +70,7 @@ const faqs = [
   },
   {
     q: "Can I show only free places?",
-    a: "Yes. Use the filter next to the search box and pick Free only. That keeps green, gold, blue, and black dots and hides gray and red. You can also pick a single label, such as Free by state law.",
+    a: "Yes. Use the filter next to the search box and pick Free only. That keeps green, gold, blue, and black dots and hides gray. You can also pick a single label, such as Free by state law.",
   },
   {
     q: "Is gas station air free everywhere in the United States?",
@@ -88,7 +82,7 @@ const faqs = [
   },
   {
     q: "A place on the map is wrong. How do I fix it?",
-    a: "Open the dot, then tap Report. Tell us whether the air is free, paid, or out of service, and the listing is updated on the next check. You can also add a place that is missing.",
+    a: "Open the dot, then tap Report. Tell us whether the air is free, charges money, or is out of service, and the listing is updated on the next check. You can also add a place that is missing.",
   },
 ];
 
@@ -96,7 +90,7 @@ export default function MapPage() {
   const counts = statusCounts(locations);
   const total = locations.length;
   const freeTotal = counts.confirmed + counts.chain + counts.law + counts.tire;
-  const topStates = states.slice(0, 16);
+  const topStates = states;
   const topCities = states
     .flatMap((state) => cityList(state))
     .filter((city) => city.locations.length >= MIN_INDEX)
@@ -194,8 +188,8 @@ export default function MapPage() {
             })}
           </div>
           <p>
-            The labels rank from most to least certain: green, then gold and blue, then black, then gray. Red is
-            shown only so you can skip it. Pick <strong>Free only</strong> in the map filter to hide gray and red.
+            The labels rank from most to least certain: green, then gold and blue, then black, then gray. Pick{" "}
+            <strong>Free only</strong> in the map filter to hide gray.
           </p>
         </div>
       </section>

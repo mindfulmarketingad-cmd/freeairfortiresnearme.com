@@ -7,7 +7,7 @@ import ListingCard from "../../../../components/ListingCard";
 import PageHeader from "../../../../components/PageHeader";
 import StatRow from "../../../../components/StatRow";
 import { allCities, cityList, getCity, getState, indexable, itemListSchema, kindCounts } from "../../../../lib/catalog";
-import { chainsIn, directorySummary, directoryTitle, hasZipPage, regionForCode } from "../../../../lib/directory";
+import { chainsIn, directorySummary, directoryTitle, hasZipPage, regionForCode, getFreeState } from "../../../../lib/directory";
 import { displayName, sentenceJoin } from "../../../../lib/format";
 import { LAST_CHECKED, pageMeta, SITE } from "../../../../lib/site";
 
@@ -74,6 +74,7 @@ export default async function CityPage({ params }) {
         </PageHeader>
         <p className="method-note">
           <Link href={`/states/${state.slug}/`}>All {state.name} listings</Link>
+          {getFreeState(state.slug) ? <> · <Link href={`/states/${state.slug}/free/`}>Free air in {state.name}</Link></> : null}
           {region ? <> · <Link href={`/regions/${region.slug}/`}>{region.name}</Link></> : null}
           {" · "}
           <Link href="/guides/how-to-use-an-air-pump/">How to use the pump</Link>

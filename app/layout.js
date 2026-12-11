@@ -22,7 +22,7 @@ const sans = Inter({
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#f4f0e6",
+  themeColor: "#ffffff",
 };
 
 export const metadata = {

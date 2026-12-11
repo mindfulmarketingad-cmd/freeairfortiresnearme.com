@@ -51,6 +51,12 @@ export default function FreeAirPage() {
             </Link>
           ))}
         </div>
+        <h2>All listings by state</h2>
+        <nav className="city-jump" aria-label="States">
+          {pages.map((entry) => (
+            <Link key={entry.state.slug} href={`/states/${entry.state.slug}/`}>{entry.state.name}</Link>
+          ))}
+        </nav>
       </div>
     </section>
   );

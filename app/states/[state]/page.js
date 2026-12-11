@@ -7,7 +7,8 @@ import PageHeader from "../../../components/PageHeader";
 import StateListing from "../../../components/StateListing";
 import StatusBreakdown from "../../../components/StatusBreakdown";
 import { cityList, getState, indexable, itemListSchema, kindCounts, states } from "../../../lib/catalog";
-import { chainsIn, directorySummary, directoryTitle, getFreeState, placePath, regionForCode } from "../../../lib/directory";
+import { chainsIn, directorySummary, directoryTitle, getFreeState, placePath, regionForCode, regionStates, zipPages } from "../../../lib/directory";
+import { guides } from "../../../lib/guides";
 import { displayAddress, displayName, hoursSummary, plural, sentenceJoin } from "../../../lib/format";
 import { LAST_CHECKED, pageMeta, SITE } from "../../../lib/site";
 
@@ -47,6 +48,13 @@ export default async function StatePage({ params }) {
   const region = regionForCode(state.code);
   const free = getFreeState(state.slug);
   const chains = chainsIn(state.locations);
+  const neighbors = region ? regionStates(region).filter((item) => item.slug !== state.slug) : [];
+  const zips = zipPages.filter((entry) => entry.locations.some((loc) => loc.stateSlug === state.slug));
+  const stateGuides = guides.filter((guide) => {
+    if (guide.slug === "california-free-air-law") return state.code === "CA";
+    if (guide.slug === "connecticut-free-air-law") return state.code === "CT";
+    return true;
+  });
   const law =
     state.code === "CA"
       ? " Public service stations here must offer free air to customers who buy fuel."
@@ -102,36 +110,68 @@ export default async function StatePage({ params }) {
             <StatusBreakdown list={state.locations} />
             <p><Link href="/map/#colors">What each label means</Link></p>
           </div>
-          <div className="method-note">
-            <p>
-              {region ? <><Link href={`/regions/${region.slug}/`}>{region.name} region</Link>. </> : null}
-              {free ? <><Link href={`/states/${state.slug}/free/`}>Free locations in {state.name}</Link>. </> : null}
-              {state.code === "CA" ? <><Link href="/guides/california-free-air-law/">California free-air law</Link>. </> : null}
-              {state.code === "CT" ? <><Link href="/guides/connecticut-free-air-law/">Connecticut free-air law</Link>. </> : null}
-              <Link href="/map/">Open the full map</Link>.
-            </p>
-            {chains.length ? (
-              <p>
-                Chains listed here:{" "}
-                {chains.map((chain, index) => (
-                  <span key={chain.id}>
-                    {index ? ", " : ""}
-                    <Link href={`/chains/${chain.id}/`}>{chain.name}</Link> ({chain.count})
-                  </span>
-                ))}
-                .
-              </p>
-            ) : null}
+          <div>
+            <h2>{state.name} at a glance</h2>
+            <ul className="link-list">
+              {free ? (
+                <li><Link href={`/states/${state.slug}/free/`}>Free air in {state.name}</Link><span>{free.locations.length}</span></li>
+              ) : null}
+              {region ? (
+                <li><Link href={`/regions/${region.slug}/`}>{region.name} region</Link><span>{neighbors.length + 1} states</span></li>
+              ) : null}
+              <li><Link href={`/map/?q=${encodeURIComponent(state.name)}`}>{state.name} on the map</Link><span>{state.locations.length}</span></li>
+              <li><Link href="/states/">All states</Link><span>Index</span></li>
+            </ul>
           </div>
         </div>
-        <h2>Cities in {state.name}</h2>
-        <nav className="city-jump" aria-label="Cities">
-          {cities.map((city) => (
-            <Link key={city.slug} href={`/states/${state.slug}/${city.slug}/`}>
-              {city.name} ({city.locations.length})
-            </Link>
-          ))}
-        </nav>
+        <section className="related-block">
+          <h2>Cities in {state.name}</h2>
+          <nav className="city-jump" aria-label={`Cities in ${state.name}`}>
+            {cities.map((city) => (
+              <Link key={city.slug} href={`/states/${state.slug}/${city.slug}/`}>
+                {city.name} ({city.locations.length})
+              </Link>
+            ))}
+          </nav>
+        </section>
+        {chains.length ? (
+          <section className="related-block">
+            <h2>Chains in {state.name}</h2>
+            <nav className="city-jump" aria-label={`Chains in ${state.name}`}>
+              {chains.map((chain) => (
+                <Link key={chain.id} href={`/chains/${chain.id}/`}>{chain.name} ({chain.count})</Link>
+              ))}
+            </nav>
+          </section>
+        ) : null}
+        {zips.length ? (
+          <section className="related-block">
+            <h2>ZIP codes in {state.name}</h2>
+            <nav className="city-jump" aria-label={`ZIP codes in ${state.name}`}>
+              {zips.map((entry) => (
+                <Link key={entry.zip} href={`/zips/${entry.zip}/`}>ZIP {entry.zip} ({entry.locations.length})</Link>
+              ))}
+            </nav>
+          </section>
+        ) : null}
+        {neighbors.length ? (
+          <section className="related-block">
+            <h2>Nearby states</h2>
+            <nav className="city-jump" aria-label={`States near ${state.name}`}>
+              {neighbors.map((item) => (
+                <Link key={item.slug} href={`/states/${item.slug}/`}>{item.name} ({item.locations.length})</Link>
+              ))}
+            </nav>
+          </section>
+        ) : null}
+        <section className="related-block">
+          <h2>Guides for {state.name} drivers</h2>
+          <nav className="city-jump" aria-label="Guides">
+            {stateGuides.map((guide) => (
+              <Link key={guide.slug} href={`/guides/${guide.slug}/`}>{guide.title}</Link>
+            ))}
+          </nav>
+        </section>
         <JsonLd
           data={{
             "@context": "https://schema.org",

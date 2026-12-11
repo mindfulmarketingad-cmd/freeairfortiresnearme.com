@@ -572,6 +572,8 @@ function main() {
   const extras = loadIncoming(mergeOnly ? explicitExtras : incomingPaths(explicitExtras));
   const before = records.length;
   records = dedupe([...records, ...extras]);
+  // The directory lists free air only. Drop any place whose listing describes paid air.
+  records = records.filter((record) => record.airStatus !== "paid");
   chooseCityLabels(records);
   records.sort((a, b) => a.state.localeCompare(b.state) || a.city.localeCompare(b.city) || a.name.localeCompare(b.name));
 

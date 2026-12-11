@@ -47,6 +47,7 @@ for (const loc of locations) {
   }
   if (typeof loc.notes !== "string") fail(`notes must be a string on ${loc.name}`);
   if (/Listed in Google Maps results/.test(loc.notes)) fail(`boilerplate note on ${loc.name}`);
+  if (loc.airStatus === "paid") fail(`paid listing kept: ${loc.name}`);
   if (ids.has(loc.id)) fail(`duplicate id ${loc.id}`);
   ids.add(loc.id);
 }

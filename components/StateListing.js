@@ -32,7 +32,7 @@ const SORTS = {
   name: (a, b) => a.name.localeCompare(b.name),
   free: (a, b) => STATUS_RANK[a.status] - STATUS_RANK[b.status] || a.city.localeCompare(b.city),
 };
-const STATUS_RANK = { confirmed: 0, chain: 1, law: 2, tire: 3, unconfirmed: 4, paid: 5 };
+const STATUS_RANK = { confirmed: 0, chain: 1, law: 2, tire: 3, unconfirmed: 4 };
 
 function ListingMap({ items }) {
   const ref = useRef(null);

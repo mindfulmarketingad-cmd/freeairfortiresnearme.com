@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 460 72" role="img" aria-label="FreeAir for tires near me">
   <rect x="4" y="4" width="64" height="64" fill="#1B1C1F"/>
-  <circle cx="36" cy="36" r="19" fill="none" stroke="#E5B400" stroke-width="6.5"/>
-  <path d="M36 36 47 25" stroke="#F4F0E6" stroke-width="5"/>
-  <rect x="32" y="32" width="8" height="8" fill="#F4F0E6"/>
+  <circle cx="36" cy="36" r="19" fill="none" stroke="#4CB963" stroke-width="6.5"/>
+  <path d="M36 36 47 25" stroke="#FFFFFF" stroke-width="5"/>
+  <rect x="32" y="32" width="8" height="8" fill="#FFFFFF"/>
   <text x="84" y="44" font-family="'Arial Narrow', Impact, 'Helvetica Neue', Arial, sans-serif" font-size="40" font-weight="800" fill="#1B1C1F">FREEAIR</text>
   <text x="86" y="62" font-family="Arial, Helvetica, sans-serif" font-size="11.5" font-weight="700" letter-spacing="3.6" fill="#5D5F64">FOR TIRES NEAR ME</text>
 </svg>

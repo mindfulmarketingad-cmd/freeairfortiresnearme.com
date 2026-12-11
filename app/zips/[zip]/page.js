@@ -62,6 +62,14 @@ export default async function ZipPage({ params }) {
             ]}
           />
         </PageHeader>
+        <p className="method-note">
+          {[...new Map(entry.locations.map((loc) => [loc.stateSlug, loc])).values()].map((loc, index) => (
+            <span key={loc.stateSlug}>
+              {index ? " · " : ""}
+              <Link href={`/states/${loc.stateSlug}/`}>Free air in {loc.state}</Link>
+            </span>
+          ))}
+        </p>
         {cities.length ? (
           <nav className="city-jump" aria-label="Cities in this ZIP">
             {cities.map((loc) => (

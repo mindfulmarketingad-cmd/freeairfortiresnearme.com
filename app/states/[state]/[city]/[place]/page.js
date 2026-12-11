@@ -6,7 +6,7 @@ import Breadcrumbs from "../../../../../components/Breadcrumbs";
 import JsonLd from "../../../../../components/JsonLd";
 import PageHeader from "../../../../../components/PageHeader";
 import { AIR_STATUS } from "../../../../../lib/brands";
-import { brandList, getCity, placeSchema } from "../../../../../lib/catalog";
+import { brandList, getCity, locations, placeSchema } from "../../../../../lib/catalog";
 import { allPlaceParams, getPlace, hasZipPage, placePath, regionForCode } from "../../../../../lib/directory";
 import { directionsUrl, displayAddress, displayName, formatChecked, hoursSummary, kindLabel, repairText, telHref } from "../../../../../lib/format";
 import { placeDescription, placeTitle } from "../../../../../lib/seo";
@@ -19,6 +19,23 @@ export function generateStaticParams() {
 }
 
 export const dynamicParams = false;
+
+function distanceMiles(a, b) {
+  const R = 3958.8;
+  const rad = Math.PI / 180;
+  const dLat = (b.lat - a.lat) * rad;
+  const dLng = (b.lng - a.lng) * rad;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a.lat * rad) * Math.cos(b.lat * rad) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+function nearestTo(loc, count) {
+  return locations
+    .filter((item) => item.id !== loc.id && Math.abs(item.lat - loc.lat) < 3 && Math.abs(item.lng - loc.lng) < 4)
+    .map((item) => ({ item, miles: distanceMiles(loc, item) }))
+    .sort((a, b) => a.miles - b.miles)
+    .slice(0, count);
+}
 
 export async function generateMetadata({ params }) {
   const { state, city, place } = await params;
@@ -35,11 +52,10 @@ export default async function PlacePage({ params }) {
   const { state, city, place } = await params;
   const loc = getPlace(state, city, place);
   if (!loc) notFound();
-  const cityRecord = getCity(state, city);
   const status = AIR_STATUS[loc.airStatus] || AIR_STATUS.unconfirmed;
   const hours = hoursSummary(loc.hours);
   const region = regionForCode(loc.stateCode);
-  const nearby = (cityRecord?.locations || []).filter((item) => item.id !== loc.id).slice(0, 6);
+  const nearby = nearestTo(loc, 8);
   const title = placeTitle(loc);
   const path = placePath(loc);
   const photo = String(loc.photo || loc.streetView || "").replace(/=w\d+-h\d+/, "=w1200-h750");
@@ -114,19 +130,32 @@ export default async function PlacePage({ params }) {
         </p>
         <AdSlot />
         {nearby.length ? (
-          <>
-            <h2>Other places in {loc.city}</h2>
-            <ul className="search-results">
-              {nearby.map((item) => (
-                <li key={item.id}>
-                  <Link href={placePath(item)}>
-                    <strong>{displayName(item.name)}</strong>
-                    <span>{item.address ? `${displayAddress(item.address)} · ` : ""}{AIR_STATUS[item.airStatus]?.label || "Listed"}</span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </>
+          <section className="related-block">
+            <h2>Free air nearby</h2>
+            <p>The closest other places to {displayName(loc.name)}, by straight-line distance.</p>
+            <ol className="nearby-list">
+              {nearby.map(({ item, miles }) => {
+                const near = AIR_STATUS[item.airStatus] || AIR_STATUS.unconfirmed;
+                return (
+                  <li key={item.id} style={{ "--status": near.color }}>
+                    <span className="nearby-dist">{miles < 0.1 ? "<0.1" : miles.toFixed(1)} mi</span>
+                    <div>
+                      <span className="li-status">{near.label}</span>
+                      <Link href={placePath(item)}><strong>{displayName(item.name)}</strong></Link>
+                      <span className="nearby-addr">
+                        {item.address ? `${displayAddress(item.address)}, ` : ""}{item.city}, {item.stateCode}
+                      </span>
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+            <p>
+              <Link href={`/states/${loc.stateSlug}/${loc.citySlug}/`}>All places in {loc.city}</Link>
+              {" · "}
+              <Link href={`/states/${loc.stateSlug}/`}>All places in {loc.state}</Link>
+            </p>
+          </section>
         ) : null}
         <JsonLd
           data={{

@@ -9,9 +9,9 @@ export default function Header() {
           <Link href="/" className="brand">
             <svg className="brand-mark" viewBox="0 0 40 40" aria-hidden="true" focusable="false">
               <rect x="1" y="1" width="38" height="38" fill="#1b1c1f" />
-              <circle cx="20" cy="20" r="12" fill="none" stroke="#e5b400" strokeWidth="4" />
-              <path d="M20 20 27 13" stroke="#f4f0e6" strokeWidth="3" strokeLinecap="square" />
-              <rect x="17.5" y="17.5" width="5" height="5" fill="#f4f0e6" />
+              <circle cx="20" cy="20" r="12" fill="none" stroke="#4cb963" strokeWidth="4" />
+              <path d="M20 20 27 13" stroke="#ffffff" strokeWidth="3" strokeLinecap="square" />
+              <rect x="17.5" y="17.5" width="5" height="5" fill="#ffffff" />
             </svg>
             <span className="brand-text">
               <strong>FreeAir</strong>
