@@ -64,6 +64,8 @@ if (!/<a[^>]*href="\/"[^>]*>\s*Home\s*<\/a>/i.test(home)) fail("visible Home lin
 if (!home.includes('rel="canonical" href="https://www.freeairfortiresnearme.com/"') && !home.includes('rel="canonical" href="https://www.freeairfortiresnearme.com"')) {
   fail("homepage canonical missing");
 }
+if (!home.includes("https://tiles.openfreemap.org")) fail("homepage is missing the OpenFreeMap preconnect");
+if (home.includes("basemaps.cartocdn.com")) fail("homepage still preconnects to CARTO basemap tiles");
 
 const sitemap = readFileSync(join(out, "sitemap.xml"), "utf8");
 const locs = [...sitemap.matchAll(/<loc>(.*?)<\/loc>/g)].map((match) => match[1]);
@@ -248,6 +250,24 @@ for (const file of htmlFiles) {
 }
 if (doublePeriods > 3) fail(`${doublePeriods} pages still contain a double period`);
 if (mojibakePages > 3) fail(`${mojibakePages} pages still contain mojibake`);
+
+function walkExt(dir, ext, files = []) {
+  if (!existsSync(dir)) return files;
+  for (const name of readdirSync(dir)) {
+    const path = join(dir, name);
+    if (statSync(path).isDirectory()) walkExt(path, ext, files);
+    else if (name.endsWith(ext)) files.push(path);
+  }
+  return files;
+}
+const builtJs = walkExt(join(out, "_next"), ".js").map((file) => readFileSync(file, "utf8")).join("\n");
+if (!builtJs.includes("https://tiles.openfreemap.org/styles/liberty")) {
+  fail("built JavaScript is missing the OpenFreeMap Liberty style");
+}
+if (builtJs.includes("basemaps.cartocdn.com") || builtJs.includes("carto.com/attributions")) {
+  fail("built JavaScript still requests CARTO basemap tiles");
+}
+if (!/openstreetmap\.org\/copyright/i.test(builtJs)) fail("built JavaScript is missing the OpenStreetMap attribution link");
 
 if (errors.length) {
   console.error(errors.slice(0, 40).join("\n"));
