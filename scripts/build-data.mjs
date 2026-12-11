@@ -9,11 +9,16 @@
  *   node scripts/build-data.mjs --csv /path/to/export.csv
  *   node scripts/build-data.mjs --csv /path/to/export.csv --zcta /path/to/zcta.zip
  *   node scripts/build-data.mjs --merge data/incoming/osm.json
+ *   node scripts/build-data.mjs --add-csv new-export.csv [--add-csv more.csv] --checked 2026-12-11
  *
  * --csv rebuilds from the export, then merges every data/incoming/*.json.
  * --merge keeps data/locations.json and dedupes the given files into it.
+ * --add-csv keeps data/locations.json and dedupes new Outscraper exports into it,
+ * reading each row exactly as --csv does (same status and free-air rules).
  * A record wins when it has more filled fields. Ties keep the Outscraper row.
- * place_id, google_id, or the same normalized name within 50 meters counts
+ * place_id, google_id, the same normalized name within 50 meters, or the same
+ * address and zip with one name a prefix of the other (within 150 meters, new
+ * --add-csv rows only, so existing listings keep their pages) counts
  * as the same place.
  */
 
@@ -25,6 +30,8 @@ import { airStatusFor, matchBrand, textSignals } from "../lib/brands.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const LAST_CHECKED = "2026-12-10";
+// Date stamped on rows read in this run. --checked YYYY-MM-DD overrides it for --add-csv runs.
+let checkedOn = LAST_CHECKED;
 
 const STATE_NAMES = {
   AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California",
@@ -253,8 +260,16 @@ function dedupe(records) {
         for (const slot of slots) {
           const other = output[slot];
           if (!other) continue;
-          if (normName(other.name) !== name) continue;
-          if (haversineMeters(record, other) <= 50) return slot;
+          const otherName = normName(other.name);
+          if (otherName === name && haversineMeters(record, other) <= 50) return slot;
+          // Same street address and zip, with one name a prefix of the other
+          // (e.g. "Circle K" and "Circle K | Truck Stop"), within 150 meters.
+          const sameAddress =
+            record.address && other.address &&
+            normName(record.address) === normName(other.address) &&
+            String(record.postalCode || "") === String(other.postalCode || "");
+          const prefixName = otherName.startsWith(name) || name.startsWith(otherName);
+          if (record._incoming && sameAddress && prefixName && haversineMeters(record, other) <= 150) return slot;
         }
       }
     }
@@ -275,10 +290,20 @@ function dedupe(records) {
     }
     const existing = output[slot];
     const preferNew = richness(record) > richness(existing);
-    output[slot] = preferNew ? mergeRecords(record, existing) : mergeRecords(existing, record);
+    let merged = preferNew ? mergeRecords(record, existing) : mergeRecords(existing, record);
+    if (!existing._incoming && record._incoming) {
+      // A listing already on the site keeps its id and URL slugs.
+      merged = { ...merged, id: existing.id, stateSlug: existing.stateSlug, citySlug: existing.citySlug };
+      delete merged._incoming;
+    }
+    output[slot] = merged;
     index(output[slot], slot);
   }
-  return output.filter(Boolean);
+  return output.filter(Boolean).map((record) => {
+    if (!record._incoming) return record;
+    const { _incoming, ...rest } = record;
+    return rest;
+  });
 }
 
 function parseCsv(text) {
@@ -402,7 +427,7 @@ function fromOutscraper(row, dropped) {
     locationLink: safeUrl(row.location_link),
     status: status || "OPERATIONAL",
     source: "outscraper",
-    lastChecked: LAST_CHECKED,
+    lastChecked: checkedOn,
     mapCategory,
     chain: chainFor(name),
     policy: Boolean(matchBrand(name)?.policy),
@@ -549,10 +574,13 @@ function writeZcta(zipPath) {
 
 function main() {
   const csvPath = arg("--csv");
-  const mergeOnly = hasFlag("--merge") && !csvPath;
+  const addCsvPaths = process.argv.filter((value, index, all) => all[index - 1] === "--add-csv");
+  if (arg("--checked")) checkedOn = arg("--checked");
+  const mergeOnly = (hasFlag("--merge") || addCsvPaths.length > 0) && !csvPath;
   const zctaPath = arg("--zcta");
   const explicitExtras = process.argv.filter((value, index, all) => all[index - 1] === "--merge" && value.endsWith(".json"));
   let records = [];
+  let previousClosed = 0;
   const dropped = { closed: 0, country: 0, incomplete: 0, bounds: 0, state: 0, city: 0, postalType: 0 };
 
   if (csvPath) {
@@ -564,6 +592,17 @@ function main() {
   } else if (mergeOnly) {
     const current = JSON.parse(readFileSync(join(root, "data", "locations.json"), "utf8"));
     records = current.locations;
+    previousClosed = current.droppedPermanentlyClosed || 0;
+    for (const path of addCsvPaths) {
+      const table = parseCsv(readFileSync(resolve(path), "utf8"));
+      for (const row of table) {
+        const record = fromOutscraper(row, dropped);
+        if (record) {
+          record._incoming = true;
+          records.push(record);
+        }
+      }
+    }
   } else {
     console.error("Pass --csv path/to/export.csv or --merge extra.json");
     process.exit(1);
@@ -585,12 +624,12 @@ function main() {
   for (const [key, count] of cityCounts) if (count >= 3) indexableCities.add(key);
 
   const summary = {
-    generated: LAST_CHECKED,
+    generated: checkedOn,
     listingCount: records.length,
     stateCount: states.size,
     cityCount: cities.size,
     indexableCityCount: indexableCities.size,
-    droppedPermanentlyClosed: dropped.closed,
+    droppedPermanentlyClosed: previousClosed + dropped.closed,
     mergedExtras: extras.length,
     dedupedAway: before + extras.length - records.length,
     sources: [...new Set(records.map((r) => r.source))].sort(),
