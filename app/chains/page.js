@@ -9,7 +9,7 @@ const title = `Free Air For Tires by Chain ${directoryYear()} Updated`;
 
 export const metadata = pageMeta({
   title,
-  description: `${title}. Counts are the stores of that brand in this directory, not every store the company operates.`,
+  description: `Tire chains in this directory and how many of their stores are listed. A chain page is not the company's full locator. Updated ${LAST_CHECKED}.`,
   path: "/chains/",
 });
 

@@ -2,13 +2,13 @@ import Link from "next/link";
 import Breadcrumbs from "../../components/Breadcrumbs";
 import PageHeader from "../../components/PageHeader";
 import { directoryYear, regionLocations, REGIONS, regionStates } from "../../lib/directory";
-import { pageMeta } from "../../lib/site";
+import { LAST_CHECKED, pageMeta } from "../../lib/site";
 
 const title = `Free Air For Tires by US Region ${directoryYear()} Updated`;
 
 export const metadata = pageMeta({
   title,
-  description: `${title}. Five regions cover the states in this directory: Northeast, Southeast, Midwest, Southwest, and West.`,
+  description: `Tire air places by region: Northeast, Southeast, Midwest, Southwest, and West. Updated ${LAST_CHECKED}.`,
   path: "/regions/",
 });
 

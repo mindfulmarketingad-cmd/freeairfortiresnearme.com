@@ -6,8 +6,9 @@ import JsonLd from "../../../../../components/JsonLd";
 import PageHeader from "../../../../../components/PageHeader";
 import { AIR_STATUS } from "../../../../../lib/brands";
 import { brandList, getCity, placeSchema } from "../../../../../lib/catalog";
-import { allPlaceParams, directoryYear, getPlace, hasZipPage, placePath, regionForCode } from "../../../../../lib/directory";
-import { directionsUrl, hoursSummary, kindLabel, telHref } from "../../../../../lib/format";
+import { allPlaceParams, getPlace, hasZipPage, placePath, regionForCode } from "../../../../../lib/directory";
+import { directionsUrl, displayName, formatChecked, hoursSummary, kindLabel, telHref } from "../../../../../lib/format";
+import { placeDescription, placeTitle } from "../../../../../lib/seo";
 import { pageMeta, SITE, SOURCE_LABEL } from "../../../../../lib/site";
 
 const CHAIN_PAGES = new Set(brandList().map((brand) => brand.id));
@@ -22,11 +23,9 @@ export async function generateMetadata({ params }) {
   const { state, city, place } = await params;
   const loc = getPlace(state, city, place);
   if (!loc) return {};
-  const title = `Free Air For Tires at ${loc.name}, ${loc.city} ${directoryYear()} Updated`;
-  const status = AIR_STATUS[loc.airStatus];
   return pageMeta({
-    title,
-    description: `${title}. ${loc.address ? `${loc.address}, ` : ""}${loc.city}, ${loc.stateCode}. ${status ? status.label : "Listed for free tire air"}. Checked ${loc.lastChecked}.`,
+    title: placeTitle(loc),
+    description: placeDescription(loc),
     path: placePath(loc),
   });
 }
@@ -40,7 +39,7 @@ export default async function PlacePage({ params }) {
   const hours = hoursSummary(loc.hours);
   const region = regionForCode(loc.stateCode);
   const nearby = (cityRecord?.locations || []).filter((item) => item.id !== loc.id).slice(0, 6);
-  const title = `Free Air For Tires at ${loc.name}, ${loc.city} ${directoryYear()} Updated`;
+  const title = placeTitle(loc);
   const path = placePath(loc);
 
   return (
@@ -52,7 +51,7 @@ export default async function PlacePage({ params }) {
             { href: "/states/", label: "States" },
             { href: `/states/${loc.stateSlug}/`, label: loc.state },
             { href: `/states/${loc.stateSlug}/${loc.citySlug}/`, label: loc.city },
-            { href: path, label: loc.name },
+            { href: path, label: displayName(loc.name) },
           ]}
         />
         <PageHeader
@@ -88,7 +87,7 @@ export default async function PlacePage({ params }) {
           ) : null}
           <div>
             <dt>Source</dt>
-            <dd>{SOURCE_LABEL[loc.source] || loc.source}. Last checked {loc.lastChecked}.</dd>
+            <dd>{SOURCE_LABEL[loc.source] || loc.source}. Last checked {formatChecked(loc.lastChecked)}.</dd>
           </div>
         </dl>
         <p className="method-note">
@@ -109,7 +108,7 @@ export default async function PlacePage({ params }) {
               {nearby.map((item) => (
                 <li key={item.id}>
                   <Link href={placePath(item)}>
-                    <strong>{item.name}</strong>
+                    <strong>{displayName(item.name)}</strong>
                     <span>{item.address ? `${item.address} · ` : ""}{AIR_STATUS[item.airStatus]?.label || "Listed"}</span>
                   </Link>
                 </li>

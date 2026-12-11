@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { displayName } from "../lib/format";
 
 const STATE_NAMES = {
   AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California",
@@ -258,7 +259,7 @@ export default function SearchPanel() {
           {visible.map((place) => (
             <li key={place.id}>
               <Link href={`/states/${place.stateSlug}/${place.citySlug}/#p-${place.id}`}>
-                <strong>{place.name}</strong>
+                <strong>{displayName(place.name)}</strong>
                 <span>
                   {place.address ? `${place.address}, ` : ""}
                   {place.city}, {place.stateCode} {place.postalCode || ""}

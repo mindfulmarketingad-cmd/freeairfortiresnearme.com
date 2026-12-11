@@ -8,7 +8,7 @@ import PageHeader from "../../../../components/PageHeader";
 import StatRow from "../../../../components/StatRow";
 import { allCities, cityList, getCity, getState, indexable, itemListSchema, kindCounts } from "../../../../lib/catalog";
 import { chainsIn, directorySummary, directoryTitle, hasZipPage, regionForCode } from "../../../../lib/directory";
-import { pageMeta, SITE } from "../../../../lib/site";
+import { LAST_CHECKED, pageMeta, SITE } from "../../../../lib/site";
 
 export function generateStaticParams() {
   return allCities().map((city) => ({ state: city.stateSlug, city: city.slug }));
@@ -22,7 +22,7 @@ export async function generateMetadata({ params }) {
   if (!city) return {};
   const sample = city.locations[0]?.name;
   const title = directoryTitle(`${city.name}, ${city.stateCode}`);
-  const description = `${title}. ${directorySummary(city.locations, city.name)}${sample ? ` Including ${sample}.` : ""}`;
+  const description = `${city.locations.length.toLocaleString("en-US")} places for tire air in ${city.name}, ${city.stateCode}${sample ? `, including ${sample.split("|")[0].trim()}` : ""}. Updated ${LAST_CHECKED}.`;
   return pageMeta({
     title,
     description,

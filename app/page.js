@@ -18,6 +18,7 @@ export const metadata = {
   description,
   alternates: { canonical: "/" },
   openGraph: { title, description, url: "/", siteName: SITE_NAME, type: "website" },
+  twitter: { card: "summary", title, description },
 };
 
 const faqs = [

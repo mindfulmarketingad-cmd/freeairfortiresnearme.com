@@ -8,7 +8,7 @@ const title = `Free Air For Tires by State ${directoryYear()} Updated`;
 
 export const metadata = pageMeta({
   title,
-  description: `${title}. ${coveragePhrase()} have at least one open place. Alaska and Rhode Island are not listed yet.`,
+  description: `Tire air places in ${coveragePhrase()}. Alaska and Rhode Island are not listed yet. Updated ${LAST_CHECKED}.`,
   path: "/states/",
 });
 

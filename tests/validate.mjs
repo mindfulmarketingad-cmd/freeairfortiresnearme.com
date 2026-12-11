@@ -179,6 +179,55 @@ if (zipUrls.length < 200) fail(`expected ZIP pages in the sitemap, got ${zipUrls
 const sampleZip = zipUrls[0];
 if (sampleZip) expectPattern(urlToFile(sampleZip), "zip sample");
 
+function decodeHtml(value) {
+  return String(value || "")
+    .replace(/<[^>]+>/g, "")
+    .replace(/&#x27;|&apos;/g, "'")
+    .replace(/&amp;/g, "&")
+    .replace(/&quot;/g, '"')
+    .replace(/&#(\d+);/g, (_, n) => String.fromCharCode(Number(n)));
+}
+function metaContent(html, name) {
+  const match = html.match(new RegExp(`<meta[^>]+(?:name|property)="${name}"[^>]+content="([^"]*)"`, "i"))
+    || html.match(new RegExp(`<meta[^>]+content="([^"]*)"[^>]+(?:name|property)="${name}"`, "i"));
+  return decodeHtml(match?.[1] || "");
+}
+const titleCounts = new Map();
+let longDescriptions = 0;
+let grammarHits = 0;
+const grammar = /\b1 (?:tire shops|gas stations|places|cities|stops|locations|listings|other stops)\b/i;
+for (const loc of locs) {
+  const file = urlToFile(loc);
+  const html = readFileSync(file, "utf8");
+  const title = decodeHtml((html.match(/<title>(.*?)<\/title>/is) || [])[1] || "");
+  const description = metaContent(html, "description");
+  const h1s = html.match(/<h1[\s>]/gi) || [];
+  const canonical = (html.match(/<link[^>]+rel="canonical"[^>]+href="([^"]+)"/i) || html.match(/<link[^>]+href="([^"]+)"[^>]+rel="canonical"/i) || [])[1] || "";
+  if (!title) fail(`missing title ${loc}`);
+  if (h1s.length !== 1) fail(`expected one h1 on ${loc}, found ${h1s.length}`);
+  if (!canonical.startsWith(origin)) fail(`canonical off-site or missing ${loc}: ${canonical}`);
+  if (!metaContent(html, "og:title")) fail(`missing og:title ${loc}`);
+  if (!metaContent(html, "twitter:title")) fail(`missing twitter:title ${loc}`);
+  if (description.length > 160) longDescriptions += 1;
+  if (grammar.test(description) || grammar.test(title) || grammar.test(pageH1(file))) grammarHits += 1;
+  if (/\d{4}-\d{2}-\d{2}/.test(description)) fail(`ISO date in description ${loc}`);
+  titleCounts.set(title, (titleCounts.get(title) || 0) + 1);
+  const ld = [...html.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)];
+  for (const block of ld) {
+    try { JSON.parse(block[1]); } catch { fail(`invalid JSON-LD ${loc}`); }
+  }
+}
+const duplicateTitles = [...titleCounts.entries()].filter(([, count]) => count > 1);
+if (duplicateTitles.length) {
+  fail(`${duplicateTitles.length} duplicate titles, e.g. ${duplicateTitles[0][0]} (${duplicateTitles[0][1]})`);
+}
+if (longDescriptions) fail(`${longDescriptions} meta descriptions are over 160 characters`);
+if (grammarHits) fail(`${grammarHits} singular/plural grammar issues in titles or descriptions`);
+const robots = readFileSync(join(out, "robots.txt"), "utf8");
+if (!robots.includes(`${origin}/sitemap.xml`)) fail("robots.txt is missing the canonical sitemap");
+const freeSample = readFileSync(join(out, "states", "california", "free", "index.html"), "utf8");
+if (/in California free air/i.test(freeSample)) fail("California free-air title is still awkward");
+
 if (errors.length) {
   console.error(errors.slice(0, 40).join("\n"));
   console.error(`${errors.length} validation error(s)`);

@@ -8,8 +8,8 @@ import StatRow from "../../../components/StatRow";
 import StatusBreakdown from "../../../components/StatusBreakdown";
 import { cityList, getState, indexable, itemListSchema, kindCounts, states } from "../../../lib/catalog";
 import { chainsIn, directorySummary, directoryTitle, getFreeState, placePath, regionForCode } from "../../../lib/directory";
-import { hoursSummary, kindLabel } from "../../../lib/format";
-import { pageMeta, SITE } from "../../../lib/site";
+import { hoursSummary, kindLabel, plural } from "../../../lib/format";
+import { LAST_CHECKED, pageMeta, SITE } from "../../../lib/site";
 
 export function generateStaticParams() {
   return states.map((state) => ({ state: state.slug }));
@@ -25,7 +25,7 @@ export async function generateMetadata({ params }) {
     .slice(0, 3)
     .map((city) => city.name)
     .join(", ");
-  const description = `${directoryTitle(state.name)}. ${directorySummary(state.locations, state.name)} Including ${top}.`;
+  const description = `${state.locations.length.toLocaleString("en-US")} places for tire air in ${state.name}, including ${top}. Updated ${LAST_CHECKED}.`;
   return pageMeta({
     title: directoryTitle(state.name),
     description,
@@ -64,7 +64,11 @@ export default async function StatePage({ params }) {
         <PageHeader
           kicker={region ? region.name : state.code}
           title={directoryTitle(state.name)}
-          lede={`${directorySummary(state.locations, state.name)} They are spread across ${cities.length} ${cities.length === 1 ? "city" : "cities"}: ${kinds.gas} gas stations, ${kinds.tire} tire shops, and ${kinds.other} other stops.${law}`}
+          lede={`${directorySummary(state.locations, state.name)} They are spread across ${plural(cities.length, "city", "cities")}: ${[
+            kinds.gas ? plural(kinds.gas, "gas station", "gas stations") : "",
+            kinds.tire ? plural(kinds.tire, "tire shop", "tire shops") : "",
+            kinds.other ? plural(kinds.other, "other stop", "other stops") : "",
+          ].filter(Boolean).join(", ").replace(/, ([^,]+)$/, ", and $1")}.${law}`}
         >
           <StatRow
             items={[
@@ -80,7 +84,7 @@ export default async function StatePage({ params }) {
           <div className="method-note">
             <p>
               {region ? <><Link href={`/regions/${region.slug}/`}>{region.name} region</Link>. </> : null}
-              {free ? <><Link href={`/states/${state.slug}/free/`}>Free-air places in {state.name}</Link>. </> : null}
+              {free ? <><Link href={`/states/${state.slug}/free/`}>Free locations in {state.name}</Link>. </> : null}
               {state.code === "CA" ? <><Link href="/guides/california-free-air-law/">California free-air law</Link>. </> : null}
               {state.code === "CT" ? <><Link href="/guides/connecticut-free-air-law/">Connecticut free-air law</Link>. </> : null}
               <Link href="/map/">Open the map</Link>.
