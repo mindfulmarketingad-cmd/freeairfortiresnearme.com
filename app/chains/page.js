@@ -23,7 +23,7 @@ export default function ChainsPage() {
         <p className="updated-line">Updated {LAST_CHECKED}. A chain page is not the company’s full store list.</p>
         <p className="lede">
           These are brands with places in this directory, not a claim that every store has a working hose.
-          Discount Tire, Les Schwab, QuikTrip, Costco, and Stewart’s Shops publish a free-air policy on their own sites.
+          Discount Tire, Les Schwab, Costco, and Stewart’s Shops publish a free-air policy on their own sites. Every QuikTrip in this directory lists Free Air on its own store page, so those stores are marked Confirmed free.
           The other pages group matching store names by state. {ABSENT_BRANDS.join(", ")} is not listed, so there is no page for it.
         </p>
         <div className="state-grid">
@@ -32,7 +32,7 @@ export default function ChainsPage() {
               <strong>{brand.name}</strong>
               <span>
                 {brand.count} {brand.count === 1 ? "location" : "locations"}
-                {brand.policy ? " · published policy" : ""}
+                {brand.storePageFree ? " · confirmed free" : brand.policy ? " · published policy" : ""}
               </span>
             </Link>
           ))}
