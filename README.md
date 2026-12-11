@@ -30,7 +30,7 @@ An extra file is either an array or `{ "locations": [ ... ] }`. Each row needs `
 
 Then run `npm test`, and commit `data/locations.json`, `data/summary.json`, and `public/data/search-index.json`. Do not commit the raw CSV.
 
-The homepage and `/map` share one Leaflet map (OpenStreetMap tiles, clustered markers). Marker color comes from the record: confirmed free text, a published chain policy, California or Connecticut law, tire shop, unconfirmed, or paid. `/states` and `/chains` are the browse hubs. Chain pages exist only for brands that appear in the data.
+The homepage and `/map` share one Leaflet map (OpenStreetMap tiles, one dot per place, no clustering, CARTO Voyager tiles). Marker color comes from the record: confirmed free text, a published chain policy, California or Connecticut law, tire shop, unconfirmed, or paid. `/states` and `/chains` are the browse hubs. Chain pages exist only for brands that appear in the data.
 
 ## Develop
 

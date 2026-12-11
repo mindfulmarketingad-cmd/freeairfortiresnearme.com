@@ -119,6 +119,32 @@ export default function HomePage() {
           <AirMap heading="Places on the map" headingLevel={2} />
         </section>
       </div>
+      <section className="section section-steps">
+        <div className="wrap">
+          <h2>Three steps to full tires</h2>
+          <ol className="steps">
+            <li>
+              <span className="step-num">01</span>
+              <h3>Search</h3>
+              <p>Allow location or type a city or ZIP. Dots load for the area you are looking at.</p>
+            </li>
+            <li>
+              <span className="step-num">02</span>
+              <h3>Check</h3>
+              <p>
+                Green means confirmed free, gold and blue mean free by chain policy or state law, gray means
+                unconfirmed. Tap a dot for the address and details.
+              </p>
+            </li>
+            <li>
+              <span className="step-num">03</span>
+              <h3>Drive</h3>
+              <p>Hit Directions to open your navigation app and head straight to the pump.</p>
+            </li>
+          </ol>
+          <p><Link href="/map/#colors">What every dot color means</Link></p>
+        </div>
+      </section>
       <section className="section">
         <div className="wrap home-verify">
           <div>

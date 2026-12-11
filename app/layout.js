@@ -1,19 +1,20 @@
-import { Fraunces, Source_Sans_3 } from "next/font/google";
+import { Big_Shoulders, Inter } from "next/font/google";
 import Footer from "../components/Footer";
 import Header from "../components/Header";
 import TrustBar from "../components/TrustBar";
 import { SITE_NAME } from "../lib/site";
 import "./globals.css";
 
-const display = Fraunces({
+const display = Big_Shoulders({
   subsets: ["latin"],
+  axes: ["opsz"],
   display: "swap",
   variable: "--font-display",
 });
 
-const sans = Source_Sans_3({
+const sans = Inter({
   subsets: ["latin"],
-  weight: ["400", "600", "700"],
+  weight: ["400", "500", "600", "700", "800"],
   display: "swap",
   variable: "--font-sans",
 });
@@ -21,7 +22,7 @@ const sans = Source_Sans_3({
 export const viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#ffffff",
+  themeColor: "#f4f0e6",
 };
 
 export const metadata = {
@@ -45,9 +46,8 @@ export default function RootLayout({ children }) {
   return (
     <html lang="en" className={`${display.variable} ${sans.variable}`}>
       <head>
-        <link rel="preconnect" href="https://a.tile.openstreetmap.org" />
-        <link rel="preconnect" href="https://b.tile.openstreetmap.org" />
-        <link rel="preconnect" href="https://c.tile.openstreetmap.org" />
+        <link rel="preconnect" href="https://a.basemaps.cartocdn.com" />
+        <link rel="preconnect" href="https://b.basemaps.cartocdn.com" />
         <meta name="google-adsense-account" content="ca-pub-9332749804326149" />
         <script
           async
