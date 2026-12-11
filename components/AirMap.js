@@ -5,6 +5,16 @@ import Link from "next/link";
 import { AIR_STATUS, FREE_STATUSES } from "../lib/brands";
 import { displayAddress, displayName } from "../lib/format";
 import "leaflet/dist/leaflet.css";
+import "maplibre-gl/dist/maplibre-gl.css";
+
+// CARTO's keyless raster tiles are a placeholder that says "API KEY REQUIRED".
+// OpenFreeMap's public Liberty style is a street basemap: no key, no account,
+// and commercial use of the public instance is allowed.
+const BASEMAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
+const BASEMAP_ATTRIBUTION =
+  '<a href="https://openfreemap.org/" target="_blank" rel="noopener noreferrer">OpenFreeMap</a> ' +
+  '<a href="https://www.openmaptiles.org/" target="_blank" rel="noopener noreferrer">&copy; OpenMapTiles</a> ' +
+  'Data from <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>';
 
 const STATE_NAMES = {
   AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California",
@@ -141,9 +151,13 @@ export default function AirMap({ heading, headingLevel = 1 }) {
       if (!response.ok || !holder.alive) return;
       const points = await response.json();
       pointsRef.current = points;
-      const leaflet = await import("leaflet");
+      const [{ default: L }, maplibre, glLeaflet] = await Promise.all([
+        import("leaflet"),
+        import("maplibre-gl"),
+        import("@maplibre/maplibre-gl-leaflet"),
+      ]);
       if (!holder.alive || !canvasRef.current) return;
-      const L = leaflet.default;
+      maplibre.setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).toString());
       leafletRef.current = L;
       const map = L.map(canvasRef.current, {
         scrollWheelZoom: true,
@@ -155,16 +169,23 @@ export default function AirMap({ heading, headingLevel = 1 }) {
       L.control.zoom({ position: "bottomright" }).addTo(map);
       holder.map = map;
       mapRef.current = map;
-      L.tileLayer("https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png", {
-        maxZoom: 19,
-        subdomains: "abcd",
-        updateWhenIdle: true,
-        attribution:
-          '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>',
-      }).addTo(map);
+      // The view has to exist before MapLibre reads the center. fitBounds is the
+      // same continental frame the raster map used.
+      map.fitBounds([[24.4, -125], [49.4, -66.8]]);
+      const basemap = glLeaflet.maplibreGL({ style: BASEMAP_STYLE }).addTo(map);
+      const glMap = basemap.getMaplibreMap();
+      glMap.on("load", () => {
+        if (!holder.alive || !map.attributionControl || basemap.getAttribution()) return;
+        map.attributionControl.addAttribution(BASEMAP_ATTRIBUTION);
+      });
+      glMap.on("error", (event) => {
+        const detail = String(event?.error?.message || "");
+        if (holder.alive && /style|webgl|worker/i.test(detail)) {
+          setMessage("The basemap did not load. Browse by state instead.");
+        }
+      });
       rendererRef.current = L.canvas({ padding: 0.5, tolerance: 6 });
       layerRef.current = L.layerGroup().addTo(map);
-      map.fitBounds([[24.4, -125], [49.4, -66.8]]);
       map.on("moveend", () => refreshRef.current());
       map.on("zoomend", () => {
         const radius = dotRadius(map.getZoom());
