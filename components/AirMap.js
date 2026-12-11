@@ -5,8 +5,9 @@ import Link from "next/link";
 import { AIR_STATUS, FREE_STATUSES } from "../lib/brands";
 import { displayAddress, displayName } from "../lib/format";
 import { listingDirectionsAnchorHtml, listingDirectionsLinkProps } from "../lib/place-map";
-import { CUSTOM_TILES, TILE_ATTRIBUTION, TILE_URL } from "../lib/tiles";
+import { BASEMAP_ATTRIBUTION, BASEMAP_STYLE } from "../lib/tiles";
 import "leaflet/dist/leaflet.css";
+import "maplibre-gl/dist/maplibre-gl.css";
 
 const STATE_NAMES = {
   AL: "Alabama", AK: "Alaska", AZ: "Arizona", AR: "Arkansas", CA: "California",
@@ -139,9 +140,13 @@ export default function AirMap({ heading, headingLevel = 1 }) {
       if (!response.ok || !holder.alive) return;
       const points = await response.json();
       pointsRef.current = points;
-      const leaflet = await import("leaflet");
+      const [{ default: L }, maplibre, glLeaflet] = await Promise.all([
+        import("leaflet"),
+        import("maplibre-gl"),
+        import("@maplibre/maplibre-gl-leaflet"),
+      ]);
       if (!holder.alive || !canvasRef.current) return;
-      const L = leaflet.default;
+      maplibre.setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).toString());
       leafletRef.current = L;
       const map = L.map(canvasRef.current, {
         scrollWheelZoom: true,
@@ -153,16 +158,23 @@ export default function AirMap({ heading, headingLevel = 1 }) {
       L.control.zoom({ position: "bottomright" }).addTo(map);
       holder.map = map;
       mapRef.current = map;
-      L.tileLayer(TILE_URL, {
-        maxZoom: 19,
-        subdomains: "abcd",
-        updateWhenIdle: true,
-        className: CUSTOM_TILES ? "" : "base-tiles",
-        attribution: TILE_ATTRIBUTION,
-      }).addTo(map);
+      // The view has to exist before MapLibre reads the center. fitBounds is the
+      // same continental frame the raster map used.
+      map.fitBounds([[24.4, -125], [49.4, -66.8]]);
+      const basemap = glLeaflet.maplibreGL({ style: BASEMAP_STYLE }).addTo(map);
+      const glMap = basemap.getMaplibreMap();
+      glMap.on("load", () => {
+        if (!holder.alive || !map.attributionControl || basemap.getAttribution()) return;
+        map.attributionControl.addAttribution(BASEMAP_ATTRIBUTION);
+      });
+      glMap.on("error", (event) => {
+        const detail = String(event?.error?.message || "");
+        if (holder.alive && /style|webgl|worker/i.test(detail)) {
+          setMessage("The basemap did not load. Browse by state instead.");
+        }
+      });
       rendererRef.current = L.canvas({ padding: 0.5, tolerance: 6 });
       layerRef.current = L.layerGroup().addTo(map);
-      map.fitBounds([[24.4, -125], [49.4, -66.8]]);
       map.on("moveend", () => refreshRef.current());
       map.on("zoomend", () => {
         const radius = dotRadius(map.getZoom());
