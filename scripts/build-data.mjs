@@ -26,7 +26,7 @@ import { execSync } from "node:child_process";
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { airStatusFor, matchBrand, textSignals } from "../lib/brands.js";
+import { BRANDS, airStatusFor, matchBrand, textSignals } from "../lib/brands.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const LAST_CHECKED = "2026-12-10";
@@ -168,7 +168,7 @@ function notesFor(record) {
   } else if (record.chain === "les-schwab") {
     parts.push("Les Schwab says every location will check tire pressure and top off the air for free.");
   } else if (record.chain === "quiktrip") {
-    parts.push("QuikTrip lists Free Air as a service on many of its own store pages.");
+    parts.push("QuikTrip lists Free Air under Location Services on its own store pages.");
   } else if (record.chain === "costco") {
     if (/gas station/i.test(record.name)) {
       parts.push("Costco says the self-inflation station is open during gas-station hours. Fueling is for members.");
@@ -611,6 +611,15 @@ function main() {
   const extras = loadIncoming(mergeOnly ? explicitExtras : incomingPaths(explicitExtras));
   const before = records.length;
   records = dedupe([...records, ...extras]);
+  // Re-apply brand rules to kept listings, so a brand rule change reaches every page.
+  for (const record of records) {
+    if (record.airStatus === "chain" || record.airStatus === "confirmed") {
+      if (BRANDS.find((brand) => brand.id === record.chain)?.storePageFree) {
+        record.airStatus = airStatusFor(record, { free: false, paid: false });
+        record.notes = notesFor(record);
+      }
+    }
+  }
   // The directory lists free air only. Drop any place whose listing describes paid air.
   records = records.filter((record) => record.airStatus !== "paid");
   chooseCityLabels(records);

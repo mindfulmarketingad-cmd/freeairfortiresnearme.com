@@ -6,7 +6,7 @@
   "indexableCityCount": 527,
   "droppedPermanentlyClosed": 171,
   "mergedExtras": 0,
-  "dedupedAway": 245,
+  "dedupedAway": 0,
   "sources": [
     "outscraper"
   ],
@@ -47,8 +47,8 @@
   "airStatus": {
     "unconfirmed": 2745,
     "tire": 2535,
-    "chain": 461,
-    "law": 435,
-    "confirmed": 7
+    "confirmed": 62,
+    "chain": 406,
+    "law": 435
   }
 }

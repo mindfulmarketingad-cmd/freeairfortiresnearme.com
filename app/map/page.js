@@ -21,13 +21,13 @@ export const metadata = pageMeta({
 const COLOR_GUIDE = {
   confirmed: {
     means:
-      "The business’s own Google Maps listing says, in plain words, that the air or the tire pressure check is free. This is the strongest label in the directory because the claim comes from the place itself.",
-    evidence: "A sentence in the listing such as “free air” or “free tire pressure check.”",
+      "The business’s own Google Maps listing, or its store page on the company’s own site, says in plain words that the air or the tire pressure check is free. QuikTrip stores are in this group because each QuikTrip store page lists Free Air. This is the strongest label in the directory because the claim comes from the place itself.",
+    evidence: "A sentence in the listing such as “free air” or “free tire pressure check,” or Free Air listed on the store’s own page.",
     action: "Drive there. If the machine still asks for coins, tell the cashier the listing says the air is free.",
   },
   chain: {
     means:
-      "The place belongs to a chain that publishes a free-air or free pressure-check policy, such as Discount Tire, Les Schwab, QuikTrip, Costco, or Stewart’s Shops. The label comes from the company’s policy, not from this one store’s listing.",
+      "The place belongs to a chain that publishes a free-air or free pressure-check policy, such as Discount Tire, Les Schwab, Costco, or Stewart’s Shops. The label comes from the company’s policy, not from this one store’s listing.",
     evidence: "The brand name matches a chain whose free-air policy is published on its own site.",
     action: "Expect free air. Some franchised or older stores can differ, so check the machine before you pay.",
   },
