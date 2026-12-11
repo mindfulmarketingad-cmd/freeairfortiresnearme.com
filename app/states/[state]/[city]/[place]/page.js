@@ -119,7 +119,7 @@ export default async function PlacePage({ params }) {
         <JsonLd
           data={{
             "@context": "https://schema.org",
-            "@graph": [{ ...placeSchema(loc, `${SITE}${path}`), url: `${SITE}${path}` }],
+            "@graph": [{ ...placeSchema(loc, `${SITE}${path}`), name: displayName(loc.name), url: `${SITE}${path}` }],
           }}
         />
       </div>
