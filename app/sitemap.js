@@ -1,12 +1,13 @@
 import { allCities, brandList, indexable, states } from "../lib/catalog";
 import { allPlaceParams, freeStatePages, REGIONS, regionLocations, zipPages } from "../lib/directory";
 import { guides } from "../lib/guides";
+import { posts } from "../lib/blog";
 import { LAST_CHECKED_ISO, SITE } from "../lib/site";
 
 export const dynamic = "force-static";
 
 export default function sitemap() {
-  const paths = ["/", "/map/", "/states/", "/regions/", "/chains/", "/free-air/", "/zips/", "/guides/", "/about/", "/contact/", "/privacy/", "/terms/", "/add-a-location/"];
+  const paths = ["/", "/map/", "/states/", "/regions/", "/chains/", "/free-air/", "/zips/", "/guides/", "/blog/", "/about/", "/contact/", "/privacy/", "/terms/", "/add-a-location/"];
   for (const state of states) {
     if (indexable(state.locations.length)) paths.push(`/states/${state.slug}/`);
   }
@@ -25,6 +26,7 @@ export default function sitemap() {
     if (indexable(brand.count)) paths.push(`/chains/${brand.id}/`);
   }
   for (const guide of guides) paths.push(`/guides/${guide.slug}/`);
+  for (const post of posts) paths.push(`/blog/${post.slug}/`);
 
   return paths.map((path, index) => ({
     url: `${SITE}${path === "/" ? "/" : path}`,

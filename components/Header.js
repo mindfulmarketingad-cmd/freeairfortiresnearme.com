@@ -46,6 +46,7 @@ export default function Header() {
           <Link href="/guides/" className="nav-secondary">
             Guides
           </Link>
+          <Link href="/blog/">Blog</Link>
           <Link href="/map/" className="nav-cta nav-cta-desktop">
             Find Air
           </Link>

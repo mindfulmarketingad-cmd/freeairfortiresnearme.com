@@ -7,6 +7,7 @@ import { AIR_STATUS } from "../lib/brands";
 import { brandList, cityList, states } from "../lib/catalog";
 import { coveragePhrase, REGIONS, regionLocations } from "../lib/directory";
 import { guides } from "../lib/guides";
+import { posts } from "../lib/blog";
 import { LAST_CHECKED, SITE, SITE_NAME } from "../lib/site";
 
 const title = "Free Air for Tires Near Me | Find a Free Tire Pump";
@@ -239,6 +240,16 @@ export default function HomePage() {
             ))}
           </div>
           <AdSlot />
+          <h2>From the blog</h2>
+          <div className="guide-grid">
+            {posts.map((post) => (
+              <Link key={post.slug} href={`/blog/${post.slug}/`} className="guide-card">
+                <strong>{post.title}</strong>
+                <span>{post.description}</span>
+              </Link>
+            ))}
+          </div>
+          <p><Link href="/blog/">All blog posts</Link></p>
           <h2>Guides</h2>
           <div className="guide-grid">
             {guides.map((guide) => (
