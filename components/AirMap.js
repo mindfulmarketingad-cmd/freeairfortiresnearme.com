@@ -22,6 +22,13 @@ const STATE_NAMES = {
 
 const NAME_TO_CODE = Object.fromEntries(Object.entries(STATE_NAMES).map(([code, name]) => [name.toLowerCase(), code]));
 
+// Basemap. Set NEXT_PUBLIC_TILE_URL in Vercel to use a keyed provider (e.g. CARTO); otherwise OpenStreetMap.
+const CUSTOM_TILES = Boolean(process.env.NEXT_PUBLIC_TILE_URL);
+const TILE_URL = process.env.NEXT_PUBLIC_TILE_URL || "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
+const TILE_ATTRIBUTION = CUSTOM_TILES
+  ? '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+  : '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors';
+
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
     "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;",
@@ -155,11 +162,12 @@ export default function AirMap({ heading, headingLevel = 1 }) {
       L.control.zoom({ position: "bottomright" }).addTo(map);
       holder.map = map;
       mapRef.current = map;
-      L.tileLayer("https://tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      L.tileLayer(TILE_URL, {
         maxZoom: 19,
+        subdomains: "abcd",
         updateWhenIdle: true,
-        className: "base-tiles",
-        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors',
+        className: CUSTOM_TILES ? "" : "base-tiles",
+        attribution: TILE_ATTRIBUTION,
       }).addTo(map);
       rendererRef.current = L.canvas({ padding: 0.5, tolerance: 6 });
       layerRef.current = L.layerGroup().addTo(map);
