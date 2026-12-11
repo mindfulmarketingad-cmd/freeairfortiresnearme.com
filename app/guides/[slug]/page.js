@@ -4,7 +4,7 @@ import AdSlot from "../../../components/AdSlot";
 import Breadcrumbs from "../../../components/Breadcrumbs";
 import JsonLd from "../../../components/JsonLd";
 import { getGuide, guides } from "../../../lib/guides";
-import { pageMeta } from "../../../lib/site";
+import { pageMeta, SITE, SITE_NAME } from "../../../lib/site";
 
 export function generateStaticParams() {
   return guides.map((guide) => ({ slug: guide.slug }));
@@ -16,11 +16,12 @@ export async function generateMetadata({ params }) {
   const { slug } = await params;
   const guide = getGuide(slug);
   if (!guide) return {};
-  return pageMeta({
+  const meta = pageMeta({
     title: guide.title,
     description: guide.description,
     path: `/guides/${guide.slug}/`,
   });
+  return { ...meta, openGraph: { ...meta.openGraph, type: "article", publishedTime: guide.published, modifiedTime: guide.updated } };
 }
 
 export default async function GuidePage({ params }) {
@@ -28,14 +29,29 @@ export default async function GuidePage({ params }) {
   const guide = getGuide(slug);
   if (!guide) notFound();
   const path = `/guides/${guide.slug}/`;
-  const faq = {
+  const schema = {
     "@context": "https://schema.org",
-    "@type": "FAQPage",
-    mainEntity: guide.faqs.map((item) => ({
-      "@type": "Question",
-      name: item.q,
-      acceptedAnswer: { "@type": "Answer", text: item.a },
-    })),
+    "@graph": [
+      {
+        "@type": "Article",
+        headline: guide.title,
+        description: guide.description,
+        datePublished: guide.published,
+        dateModified: guide.updated,
+        mainEntityOfPage: `${SITE}${path}`,
+        url: `${SITE}${path}`,
+        author: { "@type": "Organization", name: SITE_NAME, url: SITE },
+        publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: `${SITE}/icon-512.png` } },
+      },
+      {
+        "@type": "FAQPage",
+        mainEntity: guide.faqs.map((item) => ({
+          "@type": "Question",
+          name: item.q,
+          acceptedAnswer: { "@type": "Answer", text: item.a },
+        })),
+      },
+    ],
   };
 
   return (
@@ -67,6 +83,16 @@ export default async function GuidePage({ params }) {
             ) : null}
           </section>
         ))}
+        {guide.related?.length ? (
+          <>
+            <h2>Keep reading</h2>
+            <ul className="link-list">
+              {guide.related.map((item) => (
+                <li key={item.href}><Link href={item.href}>{item.label}</Link></li>
+              ))}
+            </ul>
+          </>
+        ) : null}
         <h2>Common questions</h2>
         {guide.faqs.map((item) => (
           <section key={item.q} className="faq">
@@ -93,7 +119,7 @@ export default async function GuidePage({ params }) {
           {" · "}
           <Link href="/guides/">All guides</Link>
         </p>
-        <JsonLd data={faq} />
+        <JsonLd data={schema} />
       </div>
     </article>
   );

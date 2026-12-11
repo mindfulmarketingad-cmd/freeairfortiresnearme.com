@@ -25,12 +25,22 @@ export default function sitemap() {
   for (const brand of brandList()) {
     if (indexable(brand.count)) paths.push(`/chains/${brand.id}/`);
   }
-  for (const guide of guides) paths.push(`/guides/${guide.slug}/`);
-  for (const post of posts) paths.push(`/blog/${post.slug}/`);
+  const dated = new Map();
+  for (const guide of guides) {
+    paths.push(`/guides/${guide.slug}/`);
+    if (guide.updated) dated.set(`/guides/${guide.slug}/`, guide.updated);
+  }
+  for (const post of posts) {
+    paths.push(`/blog/${post.slug}/`);
+    if (post.updated) dated.set(`/blog/${post.slug}/`, post.updated);
+  }
+  const newest = (list) => list.map((item) => item.updated).filter(Boolean).sort().pop();
+  if (newest(posts)) dated.set("/blog/", newest(posts));
+  if (newest(guides)) dated.set("/guides/", newest(guides));
 
   return paths.map((path, index) => ({
     url: `${SITE}${path === "/" ? "/" : path}`,
-    lastModified: LAST_CHECKED_ISO,
+    lastModified: dated.get(path) || LAST_CHECKED_ISO,
     priority: index === 0 ? 1 : 0.7,
   }));
 }
