@@ -7,8 +7,9 @@ import ListingCard from "../../../../components/ListingCard";
 import PageHeader from "../../../../components/PageHeader";
 import StatRow from "../../../../components/StatRow";
 import { allCities, cityList, getCity, getState, indexable, itemListSchema, kindCounts } from "../../../../lib/catalog";
-import { chainsIn, directorySummary, directoryTitle, hasZipPage, regionForCode, getFreeState } from "../../../../lib/directory";
-import { displayName, sentenceJoin } from "../../../../lib/format";
+import { chainsIn, directorySummary, directoryTitle, freeFirst, hasZipPage, isOpen24h, regionForCode, getFreeState } from "../../../../lib/directory";
+import { getCityGuide } from "../../../../lib/city-guides";
+import { displayName, formatChecked, sentenceJoin } from "../../../../lib/format";
 import { LAST_CHECKED, pageMeta, SITE } from "../../../../lib/site";
 
 export function generateStaticParams() {
@@ -21,18 +22,23 @@ export async function generateMetadata({ params }) {
   const { state: stateSlug, city: citySlug } = await params;
   const city = getCity(stateSlug, citySlug);
   if (!city) return {};
-  const sample = city.locations[0]?.name ? displayName(city.locations[0].name) : "";
-  const title = directoryTitle(`${city.name}, ${city.stateCode}`);
-  const description = sentenceJoin([
-    `${city.locations.length.toLocaleString("en-US")} places for tire air in ${city.name}, ${city.stateCode}${sample ? `, including ${sample}` : ""}`,
-    `Updated ${LAST_CHECKED}`,
-  ]);
-  return pageMeta({
+  const guide = getCityGuide(stateSlug, citySlug);
+  const first = freeFirst(city.locations)[0];
+  const sample = first?.name ? displayName(first.name) : "";
+  const title = guide ? guide.title(city) : directoryTitle(`${city.name}, ${city.stateCode}`);
+  const description = guide
+    ? guide.description(city)
+    : sentenceJoin([
+        `${city.locations.length.toLocaleString("en-US")} places for tire air in ${city.name}, ${city.stateCode}${sample ? `, including ${sample}` : ""}`,
+        `Updated ${LAST_CHECKED}`,
+      ]);
+  const meta = pageMeta({
     title,
     description,
     path: `/states/${city.stateSlug}/${city.slug}/`,
     index: indexable(city.locations.length),
   });
+  return meta;
 }
 
 export default async function CityPage({ params }) {
@@ -41,6 +47,10 @@ export default async function CityPage({ params }) {
   const state = getState(stateSlug);
   if (!city || !state) notFound();
   const kinds = kindCounts(city.locations);
+  const ordered = freeFirst(city.locations);
+  const allDay = ordered.filter(isOpen24h);
+  const guide = getCityGuide(stateSlug, citySlug);
+  const local = guide ? guide.build(city) : null;
   const path = `/states/${city.stateSlug}/${city.slug}/`;
   const nearby = cityList(state).filter((item) => item.slug !== city.slug).slice(0, 8);
   const midpoint = Math.min(5, city.locations.length);
@@ -100,14 +110,56 @@ export default async function CityPage({ params }) {
             ))}
           </nav>
         ) : null}
+        {local ? (
+          <div className="prose city-guide">
+            <p className="method-note">Local guide updated {formatChecked(guide.updated)}.</p>
+            {local.sections.map((section) => (
+              <section key={section.h}>
+                <h2>{section.h}</h2>
+                {section.p.map((paragraph) => (
+                  <p key={paragraph}>{paragraph}</p>
+                ))}
+              </section>
+            ))}
+            <p>
+              <Link href="/chains/discount-tire/">Discount Tire free air policy</Link>
+              {" · "}
+              <Link href="/guides/free-tire-pressure-check/">Where to get a free pressure check</Link>
+              {" · "}
+              <Link href="/guides/correct-tire-pressure/">Correct tire pressure</Link>
+            </p>
+          </div>
+        ) : null}
+        {allDay.length ? (
+          <>
+            <h2 className="list-head">Open 24 hours in {city.name}</h2>
+            <nav className="city-jump" aria-label={`Places open 24 hours in ${city.name}`}>
+              {allDay.map((loc) => (
+                <a key={loc.id} href={`#p-${loc.id}`}>{displayName(loc.name)}</a>
+              ))}
+            </nav>
+          </>
+        ) : null}
+        <p className="method-note">Places with free air documented by the listing, a chain policy, or state law are listed first, then tire shops, then unconfirmed places.</p>
         <AdSlot />
-        {city.locations.slice(0, midpoint).map((loc) => (
+        {ordered.slice(0, midpoint).map((loc) => (
           <ListingCard key={loc.id} loc={loc} />
         ))}
-        {city.locations.length > midpoint ? <AdSlot /> : null}
-        {city.locations.slice(midpoint).map((loc) => (
+        {ordered.length > midpoint ? <AdSlot /> : null}
+        {ordered.slice(midpoint).map((loc) => (
           <ListingCard key={loc.id} loc={loc} />
         ))}
+        {local ? (
+          <div className="prose">
+            <h2>Common questions about tire air in {city.name}</h2>
+            {local.faqs.map((item) => (
+              <section key={item.q} className="faq">
+                <h3>{item.q}</h3>
+                <p>{item.a}</p>
+              </section>
+            ))}
+          </div>
+        ) : null}
         {nearby.length ? (
           <>
             <h2>More cities in {state.name}</h2>
@@ -123,7 +175,21 @@ export default async function CityPage({ params }) {
         <JsonLd
           data={{
             "@context": "https://schema.org",
-            "@graph": [itemListSchema(city.locations, `${SITE}${path}`)],
+            "@graph": [
+              itemListSchema(ordered, `${SITE}${path}`),
+              ...(local
+                ? [
+                    {
+                      "@type": "FAQPage",
+                      mainEntity: local.faqs.map((item) => ({
+                        "@type": "Question",
+                        name: item.q,
+                        acceptedAnswer: { "@type": "Answer", text: item.a },
+                      })),
+                    },
+                  ]
+                : []),
+            ],
           }}
         />
       </div>

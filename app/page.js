@@ -161,6 +161,8 @@ export default function HomePage() {
             </p>
             <p>
               <Link href="/about/">Read how the directory is built</Link>
+              {" · "}
+              <Link href="/research/free-tire-air-report/">What our listings show about free air</Link>
             </p>
           </div>
           <div>

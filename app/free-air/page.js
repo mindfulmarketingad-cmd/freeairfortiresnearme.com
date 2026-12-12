@@ -42,6 +42,8 @@ export default function FreeAirPage() {
           <Link href="/guides/connecticut-free-air-law/">Connecticut free-air law</Link>
           {" · "}
           <Link href="/about/">How a status is chosen</Link>
+          {" · "}
+          <Link href="/research/free-tire-air-report/">Free tire air data report</Link>
         </p>
         <div className="state-grid">
           {pages.map((entry) => (

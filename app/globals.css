@@ -1134,3 +1134,16 @@ p { margin: 0 0 0.8rem; }
 .post-cta strong { font-family: var(--font-display), "Arial Narrow", Impact, sans-serif; font-weight: 800; text-transform: uppercase; font-size: 1.7rem; line-height: 1; }
 .data-table th:first-child, .data-table td:first-child { text-align: left; }
 .data-table { max-width: 640px; }
+
+/* Data report */
+.report.prose { max-width: 80ch; }
+.report-table-wrap { overflow-x: auto; margin: 0.6rem 0 1rem; border: 2px solid var(--rule); }
+.report-table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.report-table th, .report-table td { text-align: left; padding: 0.45rem 0.6rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.report-table thead th { background: var(--card); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.report-table td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.report-bar-col { width: 32%; min-width: 7rem; }
+.report-bar { display: block; height: 0.7rem; background: var(--line); }
+.report-bar span { display: block; height: 100%; }
+.city-guide { margin: 0 0 1rem; }
+.list-head { margin-top: 1.2rem; }
