@@ -29,6 +29,10 @@ export default function GuidesPage() {
               <span>{guide.description}</span>
             </Link>
           ))}
+          <Link href="/tools/tire-pressure-temperature-calculator/" className="guide-card">
+            <strong>Tire pressure temperature calculator</strong>
+            <span>Work out how much your PSI changes when it gets colder or warmer, and what to fill to now.</span>
+          </Link>
         </div>
       </div>
     </section>

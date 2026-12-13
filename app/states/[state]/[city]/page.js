@@ -6,7 +6,7 @@ import JsonLd from "../../../../components/JsonLd";
 import ListingCard from "../../../../components/ListingCard";
 import PageHeader from "../../../../components/PageHeader";
 import StatRow from "../../../../components/StatRow";
-import { allCities, cityList, getCity, getState, indexable, itemListSchema, kindCounts } from "../../../../lib/catalog";
+import { allCities, cityList, getCity, getState, indexable, itemListSchema, kindCounts, nearbyCities } from "../../../../lib/catalog";
 import { chainsIn, directorySummary, directoryTitle, freeFirst, hasZipPage, isOpen24h, regionForCode, getFreeState } from "../../../../lib/directory";
 import { getCityGuide } from "../../../../lib/city-guides";
 import { displayName, formatChecked, sentenceJoin } from "../../../../lib/format";
@@ -17,6 +17,12 @@ export function generateStaticParams() {
 }
 
 export const dynamicParams = false;
+
+const DEFAULT_GUIDE_LINKS = [
+  { href: "/chains/discount-tire/", label: "Discount Tire free air policy" },
+  { href: "/guides/free-tire-pressure-check/", label: "Where to get a free pressure check" },
+  { href: "/guides/correct-tire-pressure/", label: "Correct tire pressure" },
+];
 
 export async function generateMetadata({ params }) {
   const { state: stateSlug, city: citySlug } = await params;
@@ -53,6 +59,7 @@ export default async function CityPage({ params }) {
   const local = guide ? guide.build(city) : null;
   const path = `/states/${city.stateSlug}/${city.slug}/`;
   const nearby = cityList(state).filter((item) => item.slug !== city.slug).slice(0, 8);
+  const around = nearbyCities(city, 40, 8);
   const midpoint = Math.min(5, city.locations.length);
   const region = regionForCode(state.code);
   const chains = chainsIn(city.locations);
@@ -122,11 +129,12 @@ export default async function CityPage({ params }) {
               </section>
             ))}
             <p>
-              <Link href="/chains/discount-tire/">Discount Tire free air policy</Link>
-              {" · "}
-              <Link href="/guides/free-tire-pressure-check/">Where to get a free pressure check</Link>
-              {" · "}
-              <Link href="/guides/correct-tire-pressure/">Correct tire pressure</Link>
+              {(guide.links || DEFAULT_GUIDE_LINKS).map((item, index) => (
+                <span key={item.href}>
+                  {index ? " · " : ""}
+                  <Link href={item.href}>{item.label}</Link>
+                </span>
+              ))}
             </p>
           </div>
         ) : null}
@@ -159,6 +167,26 @@ export default async function CityPage({ params }) {
               </section>
             ))}
           </div>
+        ) : null}
+        {around.length ? (
+          <>
+            <h2 className="list-head">Cities near {city.name}</h2>
+            <ul className="nearby-cities">
+              {around.map((entry) => (
+                <li key={`${entry.city.stateSlug}-${entry.city.slug}`}>
+                  <Link href={`/states/${entry.city.stateSlug}/${entry.city.slug}/`}>
+                    {entry.city.name}, {entry.city.stateCode}
+                  </Link>
+                  {" "}
+                  <span className="nearby-meta">
+                    {Math.max(1, Math.round(entry.miles))} mi · {entry.city.locations.length} {entry.city.locations.length === 1 ? "place" : "places"}
+                    {entry.free ? `, ${entry.free} documented free` : ""}
+                  </span>
+                </li>
+              ))}
+            </ul>
+            <p className="method-note">Distances are straight-line miles between city centers in this directory, across state lines.</p>
+          </>
         ) : null}
         {nearby.length ? (
           <>

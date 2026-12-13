@@ -8,7 +8,7 @@ import { LAST_CHECKED_ISO, SITE } from "../lib/site";
 export const dynamic = "force-static";
 
 export default function sitemap() {
-  const paths = ["/", "/map/", "/states/", "/regions/", "/chains/", "/free-air/", "/research/free-tire-air-report/", "/zips/", "/guides/", "/blog/", "/about/", "/contact/", "/privacy/", "/terms/", "/add-a-location/"];
+  const paths = ["/", "/map/", "/states/", "/regions/", "/chains/", "/free-air/", "/research/free-tire-air-report/", "/tools/tire-pressure-temperature-calculator/", "/zips/", "/guides/", "/blog/", "/about/", "/contact/", "/privacy/", "/terms/", "/add-a-location/"];
   for (const state of states) {
     if (indexable(state.locations.length)) paths.push(`/states/${state.slug}/`);
   }
@@ -37,6 +37,7 @@ export default function sitemap() {
   }
   for (const entry of cityGuideDates()) dated.set(entry.path, entry.updated);
   dated.set("/research/free-tire-air-report/", "2026-12-12");
+  dated.set("/tools/tire-pressure-temperature-calculator/", "2026-12-13");
   const newest = (list) => list.map((item) => item.updated).filter(Boolean).sort().pop();
   if (newest(posts)) dated.set("/blog/", newest(posts));
   if (newest(guides)) dated.set("/guides/", newest(guides));
