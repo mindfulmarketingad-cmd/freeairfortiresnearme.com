@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import AdSlot from "../../../components/AdSlot";
 import Breadcrumbs from "../../../components/Breadcrumbs";
 import JsonLd from "../../../components/JsonLd";
+import YoutubeLite from "../../../components/YoutubeLite";
 import { formatPostDate, getPost, posts } from "../../../lib/blog";
 import { pageMeta, SITE, SITE_NAME } from "../../../lib/site";
 
@@ -21,11 +22,50 @@ export async function generateMetadata({ params }) {
     description: post.description,
     path: `/blog/${post.slug}/`,
   });
-  return { ...meta, openGraph: { ...meta.openGraph, type: "article", publishedTime: post.published, modifiedTime: post.updated } };
+  const images = post.image ? [{ url: post.image, width: 1200, height: 630, alt: post.imageAlt || post.title }] : undefined;
+  return {
+    ...meta,
+    openGraph: {
+      ...meta.openGraph,
+      type: "article",
+      publishedTime: post.published,
+      modifiedTime: post.updated,
+      images,
+    },
+    twitter: {
+      ...meta.twitter,
+      card: post.image ? "summary_large_image" : meta.twitter.card,
+      images: images?.map((image) => image.url),
+    },
+  };
 }
 
 function slugId(text) {
   return text.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+}
+
+function RichText({ text }) {
+  const parts = [];
+  const pattern = /\[\[([^\]|]+)\|([^\]]+)\]\]/g;
+  let last = 0;
+  let match;
+  let key = 0;
+  while ((match = pattern.exec(text))) {
+    if (match.index > last) parts.push(text.slice(last, match.index));
+    const href = match[1];
+    const label = match[2];
+    parts.push(
+      href.startsWith("http") ? (
+        <a key={key} href={href} rel="noopener noreferrer">{label}</a>
+      ) : (
+        <Link key={key} href={href}>{label}</Link>
+      ),
+    );
+    key += 1;
+    last = match.index + match[0].length;
+  }
+  if (last < text.length) parts.push(text.slice(last));
+  return parts;
 }
 
 export default async function BlogPost({ params }) {
@@ -42,6 +82,19 @@ export default async function BlogPost({ params }) {
         description: post.description,
         datePublished: post.published,
         dateModified: post.updated,
+        mainEntityOfPage: `${SITE}${path}`,
+        url: `${SITE}${path}`,
+        image: `${SITE}${post.image || "/icon-512.png"}`,
+        author: { "@type": "Organization", name: SITE_NAME, url: SITE },
+        publisher: { "@type": "Organization", name: SITE_NAME, logo: { "@type": "ImageObject", url: `${SITE}/icon-512.png` } },
+      },
+      {
+        "@type": "Article",
+        headline: post.title,
+        description: post.description,
+        datePublished: post.published,
+        dateModified: post.updated,
+        image: `${SITE}${post.image || "/icon-512.png"}`,
         mainEntityOfPage: `${SITE}${path}`,
         url: `${SITE}${path}`,
         author: { "@type": "Organization", name: SITE_NAME, url: SITE },
@@ -74,9 +127,9 @@ export default async function BlogPost({ params }) {
           Published {formatPostDate(post.published)}
           {post.updated !== post.published ? ` · Updated ${formatPostDate(post.updated)}` : ""} · {post.readMinutes} min read
         </p>
-        <p className="post-answer">{post.answer}</p>
+        <p className="post-answer"><RichText text={post.answer} /></p>
         {post.intro.map((paragraph) => (
-          <p key={paragraph}>{paragraph}</p>
+          <p key={paragraph}><RichText text={paragraph} /></p>
         ))}
         <nav className="toc" aria-label="In this article">
           <p className="toc-title">In this article</p>
@@ -92,14 +145,33 @@ export default async function BlogPost({ params }) {
           <section key={section.h} id={slugId(section.h)}>
             <h2>{section.h}</h2>
             {section.p?.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
+              <p key={paragraph}><RichText text={paragraph} /></p>
             ))}
+            {section.video && post.video ? (
+              <figure className="video-block">
+                <YoutubeLite id={post.video.id} title={post.video.title} />
+                <figcaption>
+                  Video:{" "}
+                  <a href={post.video.watchUrl} rel="noopener noreferrer">{post.video.title}</a>
+                  {" "}by{" "}
+                  <a href={post.video.channelUrl} rel="noopener noreferrer">{post.video.channel}</a>.
+                </figcaption>
+              </figure>
+            ) : null}
             {section.list ? (
-              <ul>
-                {section.list.map((item) => (
-                  <li key={item}>{item}</li>
-                ))}
-              </ul>
+              section.ordered ? (
+                <ol>
+                  {section.list.map((item) => (
+                    <li key={item}><RichText text={item} /></li>
+                  ))}
+                </ol>
+              ) : (
+                <ul>
+                  {section.list.map((item) => (
+                    <li key={item}><RichText text={item} /></li>
+                  ))}
+                </ul>
+              )
             ) : null}
             {section.table ? (
               <div className="table-wrap">
@@ -117,9 +189,16 @@ export default async function BlogPost({ params }) {
               </div>
             ) : null}
             {section.after?.map((paragraph) => (
-              <p key={paragraph}>{paragraph}</p>
+              <p key={paragraph}><RichText text={paragraph} /></p>
             ))}
-            {index === 5 ? (
+            {section.cta ? (
+              <aside className="post-cta">
+                <strong>{section.cta.title}</strong>
+                <span>{section.cta.text}</span>
+                <Link href={section.cta.href} className="button">{section.cta.label}</Link>
+              </aside>
+            ) : null}
+            {index === 5 && !section.cta ? (
               <aside className="post-cta">
                 <strong>Need air now?</strong>
                 <span>Find a free tire pump near you, with every place on one map.</span>

@@ -30,6 +30,7 @@ export default function Footer() {
           <Link href="/guides/california-free-air-law/">California law</Link>
           <Link href="/guides/connecticut-free-air-law/">Connecticut law</Link>
           <Link href="/blog/">Blog</Link>
+          <Link href="/blog/how-to-use-air-pump-at-gas-station/">How to use an air pump</Link>
           <Link href="/blog/what-does-psi-stand-for/">What does PSI stand for?</Link>
         </div>
         <div>

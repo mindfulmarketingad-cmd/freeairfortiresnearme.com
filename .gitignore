@@ -3,5 +3,6 @@ node_modules
 out
 .DS_Store
 *.csv
+!public/research/free-tire-air-by-state.csv
 data/raw
 data/incoming
