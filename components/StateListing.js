@@ -34,6 +34,21 @@ const SORTS = {
 };
 const STATUS_RANK = { confirmed: 0, chain: 1, law: 2, tire: 3, unconfirmed: 4 };
 
+function miles(lat1, lng1, lat2, lng2) {
+  const R = 3958.8;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLng = ((lng2 - lng1) * Math.PI) / 180;
+  const a1 = (lat1 * Math.PI) / 180;
+  const a2 = (lat2 * Math.PI) / 180;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a1) * Math.cos(a2) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+function formatMiles(distance) {
+  if (!Number.isFinite(distance)) return "";
+  return `${distance < 10 ? distance.toFixed(1) : Math.round(distance)} mi`;
+}
+
 function ListingMap({ items }) {
   const ref = useRef(null);
   const mapRef = useRef(null);
@@ -85,7 +100,7 @@ function ListingMap({ items }) {
         .bindTooltip(esc(item.name), { direction: "top", offset: [0, -6], className: "dot-tip" })
         .bindPopup(
           `<div class="map-popup"><span class="popup-status" style="--status:${status.color}">${esc(status.label)}</span>
-          <strong>${esc(item.name)}</strong><p>${esc(item.address)}${item.address ? "<br>" : ""}${esc(item.city)}</p>
+          <strong>${esc(item.name)}</strong><p>${esc(item.address)}${item.address ? "<br>" : ""}${esc(item.city)}${Number.isFinite(item.distance) ? `<br>${esc(formatMiles(item.distance))} away` : ""}</p>
           <div class="popup-actions"><a class="primary" href="https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}" target="_blank" rel="noopener noreferrer">Directions</a><a href="${esc(item.path)}">Details</a></div></div>`,
           { maxWidth: 280, minWidth: 200, className: "air-popup" },
         )
@@ -108,22 +123,58 @@ export default function StateListing({ items, cities, stateName }) {
   const [kind, setKind] = useState("");
   const [sort, setSort] = useState("city");
   const [view, setView] = useState("list");
+  const [origin, setOrigin] = useState(null);
+  const [locating, setLocating] = useState(false);
+  const [locError, setLocError] = useState("");
 
   const kinds = useMemo(() => [...new Set(items.map((item) => item.kind))], [items]);
   const labels = useMemo(() => Object.keys(AIR_STATUS).filter((key) => items.some((item) => item.status === key)), [items]);
 
   const shown = useMemo(() => {
     const filter = { q: q.trim().toLowerCase(), city, label, kind };
-    return items.filter((item) => matches(item, filter)).sort(SORTS[sort]);
-  }, [items, q, city, label, kind, sort]);
+    const list = items.filter((item) => matches(item, filter));
+    const compare = sort === "nearest" && origin
+      ? (a, b) => miles(origin.lat, origin.lng, a.lat, a.lng) - miles(origin.lat, origin.lng, b.lat, b.lng) || a.name.localeCompare(b.name)
+      : SORTS[sort] || SORTS.city;
+    list.sort(compare);
+    if (!origin) return list;
+    return list.map((item) => ({
+      ...item,
+      distance: miles(origin.lat, origin.lng, item.lat, item.lng),
+    }));
+  }, [items, q, city, label, kind, sort, origin]);
 
   const filtered = q || city || label || kind;
+  const statusNote = locating
+    ? "Finding places near you…"
+    : locError;
 
   function reset() {
     setQ("");
     setCity("");
     setLabel("");
     setKind("");
+  }
+
+  function locate() {
+    if (!navigator.geolocation) {
+      setLocError("This browser does not share location. The list stays in the current order.");
+      return;
+    }
+    setLocating(true);
+    setLocError("");
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setOrigin({ lat: position.coords.latitude, lng: position.coords.longitude });
+        setSort("nearest");
+        setLocating(false);
+      },
+      () => {
+        setLocating(false);
+        setLocError("Location was blocked or timed out. The list stays in the current order.");
+      },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 },
+    );
   }
 
   return (
@@ -138,6 +189,9 @@ export default function StateListing({ items, cities, stateName }) {
             placeholder="Search name, address, or ZIP"
           />
         </label>
+        <button type="button" className="button lc-locate" onClick={locate} disabled={locating}>
+          Use my location
+        </button>
         <label className="lc-select">
           <span className="sr-only">City</span>
           <select value={city} onChange={(event) => setCity(event.target.value)}>
@@ -171,6 +225,7 @@ export default function StateListing({ items, cities, stateName }) {
         <label className="lc-select">
           <span className="sr-only">Sort</span>
           <select value={sort} onChange={(event) => setSort(event.target.value)}>
+            {origin ? <option value="nearest">Sort: Nearest</option> : null}
             <option value="city">Sort: City A–Z</option>
             <option value="free">Sort: Most likely free</option>
             <option value="rating">Sort: Top rated</option>
@@ -182,8 +237,11 @@ export default function StateListing({ items, cities, stateName }) {
           <button type="button" role="tab" aria-selected={view === "map"} onClick={() => setView("map")}>Map</button>
         </div>
       </div>
+      {statusNote ? <p className="lc-note" role="status">{statusNote}</p> : null}
       <p className="lc-count" aria-live="polite">
         Showing {shown.length.toLocaleString("en-US")} of {items.length.toLocaleString("en-US")} places
+        {origin && sort === "nearest" ? " · nearest first" : ""}
+        {origin && sort !== "nearest" ? " · distances from your location" : ""}
         {filtered ? (
           <>
             {" · "}
@@ -209,6 +267,7 @@ export default function StateListing({ items, cities, stateName }) {
                       {item.address ? `${item.address}, ` : ""}{item.city}{item.postalCode ? ` ${item.postalCode}` : ""}
                     </p>
                     <p className="li-meta">
+                      {Number.isFinite(item.distance) ? <span className="li-dist">{formatMiles(item.distance)}</span> : null}
                       <span>{KIND_LABEL[item.kind] || "Auto shop"}</span>
                       {item.rating ? <span>{item.rating} ★{item.reviews ? ` (${item.reviews})` : ""}</span> : null}
                       {item.hours ? <span>{item.hours}</span> : null}

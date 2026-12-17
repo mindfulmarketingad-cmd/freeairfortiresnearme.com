@@ -100,7 +100,7 @@ export default async function StatePage({ params }) {
         <PageHeader
           kicker={region ? region.name : state.code}
           title={directoryTitle(state.name)}
-          lede={`${directorySummary(state.locations, state.name)} Across ${plural(cities.length, "city", "cities")}: ${kindLine}.${law} Filter the list by city, label, or type, or switch to the map.`}
+          lede={`${directorySummary(state.locations, state.name)} Across ${plural(cities.length, "city", "cities")}: ${kindLine}.${law} Filter the list by city, label, or type, use your location, or switch to the map.`}
         />
         <StateListing items={items} cities={cityOptions} stateName={state.name} />
         <AdSlot />
