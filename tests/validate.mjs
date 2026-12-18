@@ -167,6 +167,13 @@ for (const slug of ["northeast", "southeast", "midwest", "southwest", "west"]) {
 if (!locs.includes(`${origin}/regions/`)) fail("regions hub missing from sitemap");
 if (!locs.includes(`${origin}/free-air/`)) fail("free-air hub missing from sitemap");
 if (!locs.includes(`${origin}/zips/`)) fail("zip hub missing from sitemap");
+const texasList = readFileSync(join(out, "states", "texas", "index.html"), "utf8");
+if (!texasList.includes("Use my location")) fail("Texas state page is missing Use my location");
+if (!texasList.includes("All chains")) fail("Texas state page is missing the chain filter");
+if (!texasList.includes("All air")) fail("Texas state page is missing the air filter");
+if (!texasList.includes("All types")) fail("Texas state page is missing the type filter");
+const texasPlaces = texasList.match(/href="\/states\/texas\/[a-z0-9-]+\/[a-z0-9-]+\/"/g) || [];
+if (texasPlaces.length < 200) fail(`Texas list is missing places in the static HTML (${texasPlaces.length})`);
 if (!existsSync(join(out, "states", "california", "free", "index.html"))) fail("California free-air page missing");
 if (!existsSync(join(out, "states", "connecticut", "free", "index.html"))) fail("Connecticut free-air page missing");
 expectPattern(join(out, "free-air", "index.html"), "free-air hub");
