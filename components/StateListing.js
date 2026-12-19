@@ -2,11 +2,12 @@
 
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { AIR_STATUS, FREE_STATUSES } from "../lib/brands";
+import { AIR_STATUS, BRANDS, FREE_STATUSES } from "../lib/brands";
 import { CUSTOM_TILES, TILE_ATTRIBUTION, TILE_URL } from "../lib/tiles";
 import "leaflet/dist/leaflet.css";
 
-const KIND_LABEL = { gas: "Gas station", tire: "Tire shop", other: "Auto shop" };
+const KIND_LABEL = { gas: "Gas station", tire: "Tire shop", other: "Other" };
+const CHAIN_NAMES = new Map(BRANDS.map((brand) => [brand.id, brand.name]));
 
 function esc(value) {
   return String(value ?? "").replace(/[&<>"']/g, (char) => ({
@@ -14,9 +15,27 @@ function esc(value) {
   }[char]));
 }
 
-function matches(item, { q, city, label, kind }) {
+function milesBetween(lat1, lng1, lat2, lng2) {
+  const R = 3958.8;
+  const dLat = ((lat2 - lat1) * Math.PI) / 180;
+  const dLng = ((lng2 - lng1) * Math.PI) / 180;
+  const a1 = (lat1 * Math.PI) / 180;
+  const a2 = (lat2 * Math.PI) / 180;
+  const h = Math.sin(dLat / 2) ** 2 + Math.cos(a1) * Math.cos(a2) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.min(1, Math.sqrt(h)));
+}
+
+function formatMiles(miles) {
+  if (!Number.isFinite(miles)) return "";
+  if (miles < 10) return `${miles.toFixed(1)} mi`;
+  return `${Math.round(miles).toLocaleString("en-US")} mi`;
+}
+
+function matches(item, { q, city, label, kind, chain }) {
   if (city && item.citySlug !== city) return false;
   if (kind && item.kind !== kind) return false;
+  if (chain === "independent" && item.chain) return false;
+  if (chain && chain !== "independent" && item.chain !== chain) return false;
   if (label === "free" && !FREE_STATUSES.has(item.status)) return false;
   if (label && label !== "free" && item.status !== label) return false;
   if (q) {
@@ -32,7 +51,7 @@ const SORTS = {
   name: (a, b) => a.name.localeCompare(b.name),
   free: (a, b) => STATUS_RANK[a.status] - STATUS_RANK[b.status] || a.city.localeCompare(b.city),
 };
-const STATUS_RANK = { confirmed: 0, chain: 1, law: 2, tire: 3, unconfirmed: 4 };
+const STATUS_RANK = { confirmed: 0, chain: 1, law: 2, tire: 3, unconfirmed: 4, paid: 5 };
 
 function ListingMap({ items }) {
   const ref = useRef(null);
@@ -106,29 +125,91 @@ export default function StateListing({ items, cities, stateName }) {
   const [city, setCity] = useState("");
   const [label, setLabel] = useState("");
   const [kind, setKind] = useState("");
+  const [chain, setChain] = useState("");
   const [sort, setSort] = useState("city");
   const [view, setView] = useState("list");
+  const [origin, setOrigin] = useState(null);
+  const [pending, setPending] = useState(false);
+  const [note, setNote] = useState("");
 
-  const kinds = useMemo(() => [...new Set(items.map((item) => item.kind))], [items]);
+  const kinds = useMemo(() => {
+    const counts = new Map();
+    for (const item of items) counts.set(item.kind, (counts.get(item.kind) || 0) + 1);
+    return ["gas", "tire", "other"].filter((key) => counts.get(key)).map((key) => ({ key, count: counts.get(key) }));
+  }, [items]);
   const labels = useMemo(() => Object.keys(AIR_STATUS).filter((key) => items.some((item) => item.status === key)), [items]);
+  const chains = useMemo(() => {
+    const counts = new Map();
+    for (const item of items) {
+      const key = item.chain || "independent";
+      counts.set(key, (counts.get(key) || 0) + 1);
+    }
+    return [...counts.entries()]
+      .map(([value, count]) => ({
+        value,
+        count,
+        label: value === "independent" ? "Independent" : CHAIN_NAMES.get(value) || value,
+      }))
+      .sort((a, b) => b.count - a.count || a.label.localeCompare(b.label));
+  }, [items]);
 
   const shown = useMemo(() => {
-    const filter = { q: q.trim().toLowerCase(), city, label, kind };
-    return items.filter((item) => matches(item, filter)).sort(SORTS[sort]);
-  }, [items, q, city, label, kind, sort]);
+    const filter = { q: q.trim().toLowerCase(), city, label, kind, chain };
+    const next = items.filter((item) => matches(item, filter));
+    if (sort === "near" && origin) {
+      next.sort((a, b) => milesBetween(origin.lat, origin.lng, a.lat, a.lng) - milesBetween(origin.lat, origin.lng, b.lat, b.lng));
+    } else {
+      next.sort(SORTS[sort] || SORTS.city);
+    }
+    return next;
+  }, [items, q, city, label, kind, chain, sort, origin]);
 
-  const filtered = q || city || label || kind;
+  const filtered = q || city || label || kind || chain;
 
   function reset() {
     setQ("");
     setCity("");
     setLabel("");
     setKind("");
+    setChain("");
+  }
+
+  function locate() {
+    if (origin) {
+      setOrigin(null);
+      setSort("city");
+      setNote("");
+      return;
+    }
+    if (!navigator.geolocation) {
+      setNote("This browser cannot share your location. The list stays in city order.");
+      return;
+    }
+    setPending(true);
+    setNote("Finding your location…");
+    navigator.geolocation.getCurrentPosition(
+      (position) => {
+        setPending(false);
+        setOrigin({ lat: position.coords.latitude, lng: position.coords.longitude });
+        setSort("near");
+        setView("list");
+        setNote("Nearest places first.");
+      },
+      () => {
+        setPending(false);
+        setOrigin(null);
+        setNote("Location was blocked. The list stays in city order.");
+      },
+      { enableHighAccuracy: false, timeout: 8000, maximumAge: 300000 },
+    );
   }
 
   return (
     <section className="state-listing" aria-label={`Places in ${stateName}`}>
       <div className="listing-controls">
+        <button className="lc-locate" type="button" onClick={locate} disabled={pending}>
+          {pending ? "Finding location…" : origin ? "City order" : "Use my location"}
+        </button>
         <label className="lc-search">
           <span className="sr-only">Search by name, address, city, or ZIP</span>
           <input
@@ -148,9 +229,9 @@ export default function StateListing({ items, cities, stateName }) {
           </select>
         </label>
         <label className="lc-select">
-          <span className="sr-only">Label</span>
+          <span className="sr-only">Air</span>
           <select value={label} onChange={(event) => setLabel(event.target.value)}>
-            <option value="">All labels</option>
+            <option value="">All air</option>
             <option value="free">Free only</option>
             {labels.map((key) => (
               <option key={key} value={key}>{AIR_STATUS[key].label}</option>
@@ -162,8 +243,19 @@ export default function StateListing({ items, cities, stateName }) {
             <span className="sr-only">Type</span>
             <select value={kind} onChange={(event) => setKind(event.target.value)}>
               <option value="">All types</option>
-              {kinds.map((key) => (
-                <option key={key} value={key}>{KIND_LABEL[key] || key}</option>
+              {kinds.map((item) => (
+                <option key={item.key} value={item.key}>{KIND_LABEL[item.key] || item.key} ({item.count})</option>
+              ))}
+            </select>
+          </label>
+        ) : null}
+        {chains.length > 1 ? (
+          <label className="lc-select">
+            <span className="sr-only">Chain</span>
+            <select value={chain} onChange={(event) => setChain(event.target.value)}>
+              <option value="">All chains</option>
+              {chains.map((item) => (
+                <option key={item.value} value={item.value}>{item.label} ({item.count})</option>
               ))}
             </select>
           </label>
@@ -175,6 +267,7 @@ export default function StateListing({ items, cities, stateName }) {
             <option value="free">Sort: Most likely free</option>
             <option value="rating">Sort: Top rated</option>
             <option value="name">Sort: Name A–Z</option>
+            {origin ? <option value="near">Sort: Nearest</option> : null}
           </select>
         </label>
         <div className="lc-toggle" role="tablist" aria-label="List or map">
@@ -191,6 +284,7 @@ export default function StateListing({ items, cities, stateName }) {
           </>
         ) : null}
       </p>
+      {note ? <p className="lc-note" role="status">{note}</p> : null}
 
       {view === "map" ? <ListingMap items={shown} /> : null}
 
@@ -199,6 +293,7 @@ export default function StateListing({ items, cities, stateName }) {
           <ol className="listicle">
             {shown.map((item, index) => {
               const status = AIR_STATUS[item.status] || AIR_STATUS.unconfirmed;
+              const miles = origin ? formatMiles(milesBetween(origin.lat, origin.lng, item.lat, item.lng)) : "";
               return (
                 <li key={item.id} id={`p-${item.id}`} style={{ "--status": status.color }}>
                   <span className="li-num">{String(index + 1).padStart(2, "0")}</span>
@@ -209,7 +304,8 @@ export default function StateListing({ items, cities, stateName }) {
                       {item.address ? `${item.address}, ` : ""}{item.city}{item.postalCode ? ` ${item.postalCode}` : ""}
                     </p>
                     <p className="li-meta">
-                      <span>{KIND_LABEL[item.kind] || "Auto shop"}</span>
+                      <span>{KIND_LABEL[item.kind] || "Other"}</span>
+                      {miles ? <span className="li-miles">{miles}</span> : null}
                       {item.rating ? <span>{item.rating} ★{item.reviews ? ` (${item.reviews})` : ""}</span> : null}
                       {item.hours ? <span>{item.hours}</span> : null}
                       {item.closed ? <b>Temporarily closed</b> : null}

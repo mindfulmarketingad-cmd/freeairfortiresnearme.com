@@ -78,6 +78,7 @@ export default async function StatePage({ params }) {
     lat: loc.lat,
     lng: loc.lng,
     path: placePath(loc),
+    chain: loc.chain || "",
     closed: loc.status === "CLOSED_TEMPORARILY",
   }));
   const cityOptions = cities.map((city) => ({ slug: city.slug, name: city.name, count: city.locations.length }));
@@ -100,7 +101,7 @@ export default async function StatePage({ params }) {
         <PageHeader
           kicker={region ? region.name : state.code}
           title={directoryTitle(state.name)}
-          lede={`${directorySummary(state.locations, state.name)} Across ${plural(cities.length, "city", "cities")}: ${kindLine}.${law} Filter the list by city, label, or type, or switch to the map.`}
+          lede={`${directorySummary(state.locations, state.name)} Across ${plural(cities.length, "city", "cities")}: ${kindLine}.${law} Filter by city, chain, type, or air, use your location to put the nearest places first, or switch to the map.`}
         />
         <StateListing items={items} cities={cityOptions} stateName={state.name} />
         <AdSlot />
