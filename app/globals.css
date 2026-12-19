@@ -1191,3 +1191,7 @@ p { margin: 0 0 0.8rem; }
 .calc-fill { display: block; margin-top: 0.35rem; color: #5b6470; }
 .embed-code { white-space: pre-wrap; word-break: break-all; background: #f4f6f8; padding: 0.75rem; border-radius: 6px; font-size: 0.85rem; }
 .table-scroll { overflow-x: auto; }
+
+.free-where { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: 0.6rem; }
+.free-where li { padding: 0.65rem 0.85rem; border: 1px solid var(--rule); border-radius: 10px; background: #fff; line-height: 1.45; }
+.free-where strong { color: var(--navy); }

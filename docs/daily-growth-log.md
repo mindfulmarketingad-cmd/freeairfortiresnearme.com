@@ -19,3 +19,7 @@
 - Site improvement: every city page shows "Cities near {city}", up to 8 indexable cities within 40 miles across state lines with distance, place count and documented-free count (lib/catalog.js nearbyCities, nearestFree).
 - Linkable: /tools/tire-pressure-temperature-calculator/ (°F or °C, ideal gas law with absolute pressure, "what to set now" answer, table for 30 to 44 PSI, FAQ and WebApplication schema, link-to-this-tool snippet). Linked from /guides/, the correct-tire-pressure guide and the cold-weather post; in the sitemap dated 2026-12-13.
 - GSC (Nov 13 to Dec 12): Dec 12 had 2,828 impressions, 3 clicks, avg position 14.3 (Dec 11: 764, 2, 12.8).
+
+## 2026-12-19
+- Site improvement (homepage only, no new pages): new "Where tire air is usually free" block under Browse, listing the chains with a published free-air or free pressure-check policy (Discount Tire, Les Schwab, QuikTrip, Costco, Stewart's Shops) with their store counts here, plus the California and Connecticut laws, linking the two cited guides and /free-air/. New FAQ "Is the air pump at a gas station free?" (in FAQPage schema). Wording follows the sources already on /guides/gas-stations-with-free-air/ and /guides/free-tire-pressure-check/.
+- GSC (Nov 19 to Dec 16): homepage 194 impressions across https://www. and the http apex (both canonicalize to www; the apex 308s). "free air for tires near me" 566 impressions at position 7.8, "air pump near me" 183 at 13.4, "tire air near me" 182.

@@ -32,10 +32,26 @@ const faqs = [
     a: "There is no nationwide rule. California requires public service stations to provide free air to customers who buy fuel. Connecticut requires licensed fuel retailers to provide a free public compressor during open hours. Elsewhere it depends on the station or the chain.",
   },
   {
+    q: "Is the air pump at a gas station free?",
+    a: "Sometimes. QuikTrip store pages list Free Air, Stewart’s Shops says its gas shops have free air with no purchase, and Costco runs a members’ self-inflation station. California and Connecticut require it at fuel stations. Elsewhere it is each station’s choice, so ask inside before you pay.",
+  },
+  {
     q: "Why does the air machine ask for quarters?",
     a: "Outside those two states, a paid compressor is legal. Ask the cashier before you pay. In California and Connecticut, the statute still requires free air for the people it covers.",
   },
 ];
+
+// Dec 19, 2026: "free air for tires near me" is 566 impressions at position
+// 7.8 and "air pump near me" 183 at 13.4 (Nov 19 to Dec 16), split between
+// the www and http apex homepage. The page never said which chains publish
+// free air. Wording follows the sources on the two guides linked below.
+const FREE_WHERE = {
+  "discount-tire": "Free pressure checks and top-offs at the store during open hours, also for tires bought elsewhere (America’s Tire in California).",
+  "les-schwab": "Free pressure checks and top-offs at every location during open hours.",
+  quiktrip: "Store pages list Free Air where the store offers it; every QuikTrip page we checked on December 11, 2026 did.",
+  "stewarts": "Free air at every gas shop, no purchase required, per its gas pages.",
+  costco: "A self-inflation station during gas-station hours, for members.",
+};
 
 const browse = [
   { href: "/regions/", title: "Regions", detail: "Northeast through the West" },
@@ -48,6 +64,7 @@ const browse = [
 export default function HomePage() {
   const featured = states.slice(0, 12);
   const brands = brandList();
+  const policyBrands = brands.filter((brand) => brand.policy && FREE_WHERE[brand.id]);
   const popular = states
     .flatMap((state) => cityList(state))
     .sort((a, b) => b.locations.length - a.locations.length)
@@ -114,6 +131,37 @@ export default function HomePage() {
                 </Link>
               ))}
             </nav>
+          </div>
+        </section>
+        <section className="section section-tight">
+          <div className="wrap">
+            <h2>Where tire air is usually free</h2>
+            <p>
+              Most air machines are run by the individual station, so a nearby pump can be free at one corner and
+              coin-operated at the next. These are the places that put free air in writing:
+            </p>
+            <ul className="free-where">
+              {policyBrands.map((brand) => (
+                <li key={brand.id}>
+                  <Link href={`/chains/${brand.id}/`}><strong>{brand.name}</strong></Link>{" "}
+                  <span>{FREE_WHERE[brand.id]} {brand.count.toLocaleString("en-US")} {brand.count === 1 ? "store" : "stores"} in this directory.</span>
+                </li>
+              ))}
+              <li>
+                <strong>California and Connecticut fuel stations.</strong>{" "}
+                <span>
+                  California requires free air for customers who buy fuel. Connecticut requires licensed fuel retailers
+                  to offer a free public compressor while open.
+                </span>
+              </li>
+            </ul>
+            <p>
+              <Link href="/guides/gas-stations-with-free-air/">Gas stations with free air</Link>
+              {" · "}
+              <Link href="/guides/free-tire-pressure-check/">Where to get a free pressure check</Link>
+              {" · "}
+              <Link href="/free-air/">Every place labeled free</Link>
+            </p>
           </div>
         </section>
         <section className="map-stage map-embed home-map" id="map">
