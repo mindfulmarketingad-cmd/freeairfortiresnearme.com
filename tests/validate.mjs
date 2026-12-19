@@ -152,6 +152,11 @@ for (const [slug, name] of stateNames) {
   const file = join(out, "states", slug, "index.html");
   expectPattern(file, `state ${slug}`);
   if (existsSync(file) && !pageH1(file).includes(name)) fail(`state name missing in h1 ${slug}`);
+  if (existsSync(file)) {
+    const html = readFileSync(file, "utf8");
+    if (!html.includes("Use my location")) fail(`state page missing Use my location: ${slug}`);
+    if (!html.includes('class="listicle"')) fail(`state listicle missing from static HTML: ${slug}`);
+  }
 }
 for (const [key, label] of cityKeys) {
   const file = join(out, "states", key, "index.html");

@@ -984,6 +984,17 @@ p { margin: 0 0 0.8rem; }
 .lc-select { flex: 1 1 160px; }
 .lc-select select { appearance: none; padding-right: 2rem; background: #fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231b1c1f' stroke-width='2.4'/%3E%3C/svg%3E") no-repeat right 0.75rem center / 12px; cursor: pointer; }
 .lc-search input:focus, .lc-select select:focus { outline: none; box-shadow: 0 0 0 3px var(--yellow); }
+.lc-locate {
+  flex: 1 1 12rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 46px;
+  padding: 0.75rem 1rem;
+  text-align: center;
+  white-space: nowrap;
+}
+.lc-locate:focus-visible { outline: none; box-shadow: 0 0 0 3px var(--ink); }
 .lc-toggle { display: flex; flex: 0 0 auto; border: 2px solid var(--rule); }
 .lc-toggle button {
   appearance: none;
@@ -1000,7 +1011,9 @@ p { margin: 0 0 0.8rem; }
 }
 .lc-toggle button + button { border-left: 2px solid var(--rule); }
 .lc-toggle button[aria-selected="true"] { background: var(--ink); color: var(--yellow); }
+.lc-note { margin: 0.75rem 0 0; font-weight: 700; color: var(--ink); }
 .lc-count { margin: 1rem 0 0.6rem; font-weight: 700; color: var(--muted); font-size: 0.92rem; }
+.li-dist { font-weight: 800; color: var(--ink); }
 .lc-reset { appearance: none; border: 0; background: none; padding: 0; font: inherit; font-weight: 800; color: var(--ink); text-decoration: underline; text-decoration-thickness: 2px; cursor: pointer; }
 .listing-map { height: min(70vh, 640px); min-height: 380px; border: 2px solid var(--rule); box-shadow: var(--shadow); background: #eef2ef; }
 .listicle { list-style: none; margin: 0; padding: 0; border-top: 2px solid var(--rule); }
@@ -1060,6 +1073,7 @@ p { margin: 0 0 0.8rem; }
 }
 @media (max-width: 859px) {
   .listing-controls { position: static; }
+  .lc-locate { flex: 1 1 100%; }
   .lc-toggle { flex: 1 1 100%; }
   .lc-toggle button { flex: 1; }
   .li-num { font-size: 1.9rem; }
