@@ -222,6 +222,51 @@ p { margin: 0 0 0.8rem; }
 .place-facts div { border-top: 1px solid var(--line); padding-top: 0.55rem; }
 .place-facts dt { font-size: 0.78rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
 .place-facts dd { margin: 0.2rem 0 0; }
+.place-map { margin: 0.2rem 0 1.1rem; max-width: 900px; }
+.place-map-frame {
+  position: relative;
+  height: 260px;
+  border: 2px solid var(--rule);
+  box-shadow: var(--shadow);
+  background: var(--paper);
+  overflow: hidden;
+}
+.place-map-canvas,
+.place-map-frame iframe {
+  display: block;
+  width: 100%;
+  height: 260px;
+  border: 0;
+}
+.place-map-caption {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  margin: 0.6rem 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+.place-map-caption a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 40px;
+  padding: 0.15rem 0.7rem;
+  background: var(--yellow);
+  border: 2px solid var(--rule);
+  color: var(--ink);
+  font-weight: 700;
+  text-decoration: none;
+}
+.place-map-caption a:hover { background: var(--ink); color: var(--yellow); }
+.place-map .leaflet-container { height: 100%; width: 100%; background: var(--paper); }
+.place-map .leaflet-control-attribution { max-width: min(280px, 70vw); }
+@media (max-width: 640px) {
+  .place-map-frame,
+  .place-map-canvas,
+  .place-map-frame iframe { height: 220px; }
+}
 .actions a.action-primary, .place-actions a.action-primary {
   background: var(--yellow);
   color: var(--ink);

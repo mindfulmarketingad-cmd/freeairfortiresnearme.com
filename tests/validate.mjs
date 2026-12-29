@@ -177,6 +177,16 @@ const placeUrls = locs.filter((url) => {
   return bits.length === 4 && bits[0] === "states";
 });
 if (placeUrls.length < locations.length) fail(`expected one place page per listing in the sitemap, got ${placeUrls.length}`);
+const samplePlace = placeUrls[0];
+if (samplePlace) {
+  const html = readFileSync(urlToFile(samplePlace), "utf8");
+  if (!html.includes("place-map") || !html.includes("Get directions")) {
+    fail(`listing minimap missing on ${samplePlace}`);
+  }
+  if (!/aria-label="Map of [^"]+"/.test(html) && !/title="Map of [^"]+"/.test(html)) {
+    fail(`listing minimap is missing a descriptive label on ${samplePlace}`);
+  }
+}
 const zipUrls = locs.filter((url) => /^\/zips\/\d{5}\/$/.test(new URL(url).pathname));
 if (zipUrls.length < 200) fail(`expected ZIP pages in the sitemap, got ${zipUrls.length}`);
 const sampleZip = zipUrls[0];

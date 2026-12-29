@@ -5,6 +5,7 @@ import AdSlot from "../../../../../components/AdSlot";
 import Breadcrumbs from "../../../../../components/Breadcrumbs";
 import JsonLd from "../../../../../components/JsonLd";
 import PageHeader from "../../../../../components/PageHeader";
+import PlaceMap from "../../../../../components/PlaceMap";
 import { AIR_STATUS } from "../../../../../lib/brands";
 import { brandList, getCity, locations, placeSchema } from "../../../../../lib/catalog";
 import { allPlaceParams, getPlace, hasZipPage, placePath, regionForCode } from "../../../../../lib/directory";
@@ -118,6 +119,7 @@ export default async function PlacePage({ params }) {
             <dd>{SOURCE_LABEL[loc.source] || loc.source}. Last checked {formatChecked(loc.lastChecked)}.</dd>
           </div>
         </dl>
+        <PlaceMap loc={loc} name={displayName(loc.name)} color={status.color} />
         <p className="method-note">
           <Link href={`/states/${loc.stateSlug}/${loc.citySlug}/`}>All places in {loc.city}</Link>
           {" · "}
