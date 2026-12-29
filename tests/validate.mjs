@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, normalize } from "node:path";
+import { displayFieldValues, isMissingValue, sanitizeHours, sanitizeLocation } from "../lib/missing.js";
 
 const root = process.cwd();
 const out = join(root, "out");
@@ -47,6 +48,26 @@ for (const loc of locations) {
   }
   if (typeof loc.notes !== "string") fail(`notes must be a string on ${loc.name}`);
   if (/Listed in Google Maps results/.test(loc.notes)) fail(`boilerplate note on ${loc.name}`);
+  const clean = sanitizeLocation(loc);
+  for (const value of displayFieldValues(clean)) {
+    if (typeof value === "string" && value.trim() && isMissingValue(value)) {
+      fail(`missing-value token survived sanitizing on ${loc.name}: ${JSON.stringify(value)}`);
+    }
+  }
+  if (clean.hours) {
+    const hours = sanitizeHours(clean.hours);
+    for (const ranges of Object.values(hours || {})) {
+      for (const range of ranges) {
+        if (isMissingValue(range)) fail(`missing-value hours token on ${loc.name}: ${JSON.stringify(range)}`);
+      }
+    }
+  }
+  for (const field of ["address", "county", "postalCode", "phone", "website", "notes"]) {
+    const value = loc[field];
+    if (typeof value === "string" && value.trim() && isMissingValue(value)) {
+      fail(`dataset ${field} is a missing-value token on ${loc.name}: ${JSON.stringify(value)}`);
+    }
+  }
   if (loc.airStatus === "paid") fail(`paid listing kept: ${loc.name}`);
   if (ids.has(loc.id)) fail(`duplicate id ${loc.id}`);
   ids.add(loc.id);
@@ -257,6 +278,10 @@ for (const file of htmlFiles) {
   if (mojibake.test(html)) {
     mojibakePages += 1;
     if (mojibakePages <= 3) fail(`mojibake in ${file.replace(out, "")}`);
+  }
+  const missingToken = /(?:·|&middot;|&#183;)\s*(?:<!-- -->)?\s*(None|nan|null|undefined)\b/i;
+  if (missingToken.test(html) || missingToken.test(visible)) {
+    fail(`missing-value token rendered in ${file.replace(out, "")}`);
   }
 }
 if (doublePeriods > 3) fail(`${doublePeriods} pages still contain a double period`);

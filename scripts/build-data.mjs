@@ -27,6 +27,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { BRANDS, airStatusFor, matchBrand, textSignals } from "../lib/brands.js";
+import { isMissingValue, presentText, sanitizeHours, sanitizeLocation } from "../lib/missing.js";
 
 const root = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const LAST_CHECKED = "2026-12-10";
@@ -71,7 +72,7 @@ function slugify(value) {
 }
 
 function safeUrl(value) {
-  const raw = String(value || "").trim();
+  const raw = presentText(value);
   if (!raw) return null;
   const withScheme = /^https?:\/\//i.test(raw) ? raw : raw.startsWith("www.") ? `https://${raw}` : "";
   if (!withScheme) return null;
@@ -85,7 +86,7 @@ function safeUrl(value) {
 }
 
 function postalCode(value) {
-  let raw = String(value || "").trim();
+  let raw = presentText(value);
   if (!raw) return null;
   if (/^\d+\.0$/.test(raw)) raw = raw.slice(0, -2);
   raw = raw.split("-")[0].trim();
@@ -100,18 +101,11 @@ function num(value) {
 }
 
 function parseHours(value) {
-  const raw = String(value || "").trim();
+  const raw = presentText(value);
   if (!raw) return null;
   try {
     const parsed = JSON.parse(raw);
-    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) return null;
-    const hours = {};
-    for (const [day, ranges] of Object.entries(parsed)) {
-      if (!Array.isArray(ranges)) continue;
-      const clean = ranges.map((r) => String(r).trim()).filter(Boolean);
-      if (clean.length) hours[day] = clean;
-    }
-    return Object.keys(hours).length ? hours : null;
+    return sanitizeHours(parsed);
   } catch {
     return null;
   }
@@ -196,7 +190,7 @@ function richness(record) {
   ];
   return fields.reduce((score, key) => {
     const value = record[key];
-    if (value == null || value === "") return score;
+    if (isMissingValue(value)) return score;
     if (typeof value === "object" && !Object.keys(value).length) return score;
     return score + 1;
   }, 0);
@@ -228,8 +222,8 @@ function mergeRecords(primary, secondary) {
   const merged = { ...primary };
   for (const [key, value] of Object.entries(secondary)) {
     const current = merged[key];
-    const empty = current == null || current === "" || (typeof current === "object" && current && !Object.keys(current).length);
-    if (empty && value != null && value !== "") merged[key] = value;
+    const empty = isMissingValue(current) || (typeof current === "object" && current && !Object.keys(current).length);
+    if (empty && !isMissingValue(value)) merged[key] = value;
   }
   merged.notes = notesFor(merged);
   return merged;
@@ -364,7 +358,7 @@ function fromOutscraper(row, dropped) {
     dropped.country += 1;
     return null;
   }
-  const name = String(row.name || "").trim();
+  const name = presentText(row.name);
   const lat = num(row.latitude);
   const lng = num(row.longitude);
   if (!name || lat == null || lng == null) {
@@ -383,7 +377,7 @@ function fromOutscraper(row, dropped) {
     dropped.state += 1;
     return null;
   }
-  const city = String(row.city || "").replace(/\s+/g, " ").trim();
+  const city = presentText(row.city).replace(/\s+/g, " ");
   if (!city) {
     dropped.city += 1;
     return null;
@@ -393,21 +387,21 @@ function fromOutscraper(row, dropped) {
     dropped.postalType += 1;
     return null;
   }
-  const street = String(row.street || "").trim();
-  const fullAddress = String(row.address || "").trim();
+  const street = presentText(row.street);
+  const fullAddress = presentText(row.address);
   const address = street || fullAddress.split(",")[0].trim();
   const rating = num(row.rating);
   const reviews = num(row.reviews);
   const query = String(row.query || "");
   const mapCategory = query.startsWith("Free Tire Air") ? "Free Tire Air" : "Free Air For Tires";
   const record = {
-    id: String(row.place_id || "").trim(),
-    placeId: String(row.place_id || "").trim() || null,
-    googleId: String(row.google_id || "").trim() || null,
+    id: presentText(row.place_id),
+    placeId: presentText(row.place_id) || null,
+    googleId: presentText(row.google_id) || null,
     name,
-    address: address || null,
+    address: presentText(address) || null,
     city,
-    county: String(row.county || "").trim() || null,
+    county: presentText(row.county) || null,
     state: STATE_NAMES[stateCode],
     stateCode,
     stateSlug: slugify(STATE_NAMES[stateCode]),
@@ -415,15 +409,15 @@ function fromOutscraper(row, dropped) {
     postalCode: postalCode(row.postal_code),
     lat: Number(lat.toFixed(6)),
     lng: Number(lng.toFixed(6)),
-    phone: String(row.phone || "").trim() || null,
+    phone: presentText(row.phone) || null,
     website: safeUrl(row.website),
     rating: reviews && rating != null ? Number(rating.toFixed(1)) : null,
     reviews: reviews ? Math.round(reviews) : null,
     hours: parseHours(row.working_hours),
     photo: safeUrl(row.photo),
     streetView: safeUrl(row.street_view),
-    category: String(row.category || "").trim() || null,
-    subtypes: String(row.subtypes || "").trim() || null,
+    category: presentText(row.category) || null,
+    subtypes: presentText(row.subtypes) || null,
     locationLink: safeUrl(row.location_link),
     status: status || "OPERATIONAL",
     source: "outscraper",
@@ -449,7 +443,7 @@ function fromOutscraper(row, dropped) {
 }
 
 function fromExtra(row) {
-  const name = String(row.name || "").trim();
+  const name = presentText(row.name);
   const lat = num(row.lat ?? row.latitude);
   const lng = num(row.lng ?? row.longitude);
   if (!name || lat == null || lng == null) return null;
@@ -458,17 +452,17 @@ function fromExtra(row) {
     stateCode = NAME_BY_STATE[String(row.state || "").trim().toLowerCase()] || "";
   }
   if (!STATE_NAMES[stateCode]) return null;
-  const city = String(row.city || "").replace(/\s+/g, " ").trim();
+  const city = presentText(row.city).replace(/\s+/g, " ");
   if (!city) return null;
   const source = ["osm", "chain", "outscraper"].includes(row.source) ? row.source : "chain";
   const record = {
-    id: String(row.placeId || row.place_id || row.id || "").trim(),
-    placeId: String(row.placeId || row.place_id || "").trim() || null,
-    googleId: String(row.googleId || row.google_id || "").trim() || null,
+    id: presentText(row.placeId || row.place_id || row.id),
+    placeId: presentText(row.placeId || row.place_id) || null,
+    googleId: presentText(row.googleId || row.google_id) || null,
     name,
-    address: String(row.address || "").trim() || null,
+    address: presentText(row.address) || null,
     city,
-    county: String(row.county || "").trim() || null,
+    county: presentText(row.county) || null,
     state: STATE_NAMES[stateCode],
     stateCode,
     stateSlug: slugify(STATE_NAMES[stateCode]),
@@ -476,15 +470,15 @@ function fromExtra(row) {
     postalCode: postalCode(row.postalCode || row.postal_code),
     lat: Number(lat.toFixed(6)),
     lng: Number(lng.toFixed(6)),
-    phone: String(row.phone || "").trim() || null,
+    phone: presentText(row.phone) || null,
     website: safeUrl(row.website),
     rating: num(row.rating),
     reviews: num(row.reviews) ? Math.round(num(row.reviews)) : null,
-    hours: row.hours && typeof row.hours === "object" ? row.hours : parseHours(row.working_hours),
+    hours: row.hours && typeof row.hours === "object" ? sanitizeHours(row.hours) : parseHours(row.working_hours),
     photo: safeUrl(row.photo),
     streetView: safeUrl(row.streetView || row.street_view),
-    category: row.category || null,
-    subtypes: row.subtypes || null,
+    category: presentText(row.category) || null,
+    subtypes: presentText(row.subtypes) || null,
     locationLink: safeUrl(row.locationLink || row.location_link),
     status: row.status === "CLOSED_TEMPORARILY" ? "CLOSED_TEMPORARILY" : "OPERATIONAL",
     source,
@@ -500,7 +494,7 @@ function fromExtra(row) {
     record.id = `${source}-${slugify(name)}-${record.lat.toFixed(4)}-${record.lng.toFixed(4)}`;
   }
   if (!row.airStatus) record.airStatus = airStatusFor(record, { free: false, paid: false });
-  record.notes = row.notes || notesFor(record);
+  record.notes = presentText(row.notes) || notesFor(record);
   return record;
 }
 
@@ -621,7 +615,7 @@ function main() {
     }
   }
   // The directory lists free air only. Drop any place whose listing describes paid air.
-  records = records.filter((record) => record.airStatus !== "paid");
+  records = records.filter((record) => record.airStatus !== "paid").map(sanitizeLocation);
   chooseCityLabels(records);
   records.sort((a, b) => a.state.localeCompare(b.state) || a.city.localeCompare(b.city) || a.name.localeCompare(b.name));
 
