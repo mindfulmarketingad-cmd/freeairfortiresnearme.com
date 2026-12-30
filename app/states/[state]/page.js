@@ -9,6 +9,7 @@ import StatusBreakdown from "../../../components/StatusBreakdown";
 import { cityList, getState, indexable, itemListSchema, kindCounts, states } from "../../../lib/catalog";
 import { chainsIn, directorySummary, directoryTitle, getFreeState, placePath, regionForCode, regionStates, zipPages } from "../../../lib/directory";
 import { guides } from "../../../lib/guides";
+import { affiliatePosts } from "../../../lib/blog-affiliate";
 import { displayAddress, displayName, hoursSummary, plural, sentenceJoin } from "../../../lib/format";
 import { LAST_CHECKED, pageMeta, SITE } from "../../../lib/site";
 
@@ -170,6 +171,9 @@ export default async function StatePage({ params }) {
           <nav className="city-jump" aria-label="Guides">
             {stateGuides.map((guide) => (
               <Link key={guide.slug} href={`/guides/${guide.slug}/`}>{guide.title}</Link>
+            ))}
+            {affiliatePosts.map((post) => (
+              <Link key={post.slug} href={`/blog/${post.slug}/`}>{post.title}</Link>
             ))}
           </nav>
         </section>

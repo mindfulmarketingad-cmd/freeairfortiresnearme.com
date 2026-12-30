@@ -32,6 +32,9 @@ export default function Footer() {
           <Link href="/blog/">Blog</Link>
           <Link href="/blog/how-to-use-air-pump-at-gas-station/">How to use an air pump</Link>
           <Link href="/blog/what-does-psi-stand-for/">What does PSI stand for?</Link>
+          <Link href="/blog/best-portable-tire-inflators/">Best portable tire inflators</Link>
+          <Link href="/blog/best-tire-pressure-gauges/">Best tire pressure gauges</Link>
+          <Link href="/blog/best-tire-repair-kits/">Best tire repair kits</Link>
         </div>
         <div>
           <p className="footer-label">Company</p>
@@ -39,6 +42,7 @@ export default function Footer() {
           <Link href="/contact/">Contact</Link>
           <Link href="/privacy/">Privacy</Link>
           <Link href="/terms/">Terms</Link>
+          <Link href="/affiliate-disclosure/">Affiliate disclosure</Link>
         </div>
       </div>
       <div className="wrap footer-base">

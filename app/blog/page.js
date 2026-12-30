@@ -37,7 +37,8 @@ export default function BlogHub() {
         </div>
         <p>
           Looking for something shorter? See the <Link href="/guides/">guides</Link>, or open the{" "}
-          <Link href="/map/">free air map</Link>.
+          <Link href="/map/">free air map</Link>. Buying guides that include affiliate links are listed with the other
+          articles. See the <Link href="/affiliate-disclosure/">affiliate disclosure</Link>.
         </p>
         <JsonLd
           data={{
