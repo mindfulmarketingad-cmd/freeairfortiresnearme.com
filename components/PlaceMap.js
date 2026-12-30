@@ -1,3 +1,4 @@
+import DirectionsLink from "./DirectionsLink";
 import PlaceMapCanvas from "./PlaceMapCanvas";
 import {
   listingAddressQuery,
@@ -32,9 +33,9 @@ export default function PlaceMap({ loc, name, color }) {
       <figcaption className="place-map-caption">
         <span>{label}</span>
         {directionsHref ? (
-          <a href={directionsHref} target="_blank" rel="noopener noreferrer">
+          <DirectionsLink loc={loc} name={name}>
             Get directions
-          </a>
+          </DirectionsLink>
         ) : null}
       </figcaption>
     </figure>
