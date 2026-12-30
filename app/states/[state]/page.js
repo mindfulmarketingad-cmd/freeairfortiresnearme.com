@@ -68,6 +68,7 @@ export default async function StatePage({ params }) {
     address: loc.address ? displayAddress(loc.address) : "",
     city: loc.city,
     citySlug: loc.citySlug,
+    stateCode: loc.stateCode,
     postalCode: loc.postalCode || "",
     kind: loc.kind,
     status: loc.airStatus || "unconfirmed",

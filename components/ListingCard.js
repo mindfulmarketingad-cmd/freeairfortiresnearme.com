@@ -1,9 +1,10 @@
 import Link from "next/link";
+import DirectionsLink from "./DirectionsLink";
 import Photo from "./Photo";
 import { AIR_STATUS } from "../lib/brands";
 import { brandList } from "../lib/catalog";
 import { placePath } from "../lib/directory";
-import { directionsUrl, displayAddress, displayName, formatChecked, hoursSummary, kindLabel, repairText, telHref, thumbUrl } from "../lib/format";
+import { displayAddress, displayName, formatChecked, hoursSummary, kindLabel, repairText, telHref, thumbUrl } from "../lib/format";
 import { SOURCE_LABEL } from "../lib/site";
 
 const CHAIN_PAGES = new Set(brandList().map((brand) => brand.id));
@@ -38,7 +39,7 @@ export default function ListingCard({ loc, showCity = false }) {
         </p>
         <p className="actions">
           {loc.phone ? <a className="action-primary" href={telHref(loc.phone)}>Call</a> : null}
-          <a className="action-primary" href={directionsUrl(loc)} target="_blank" rel="noopener noreferrer">Directions</a>
+          <DirectionsLink className="action-primary" loc={loc} name={displayName(loc.name)} />
           <Link href={placePath(loc)}>Details</Link>
           {loc.website ? (
             <a href={loc.website} rel="noopener noreferrer">

@@ -2,6 +2,7 @@ import { Big_Shoulders, Inter } from "next/font/google";
 import Footer from "../components/Footer";
 import Header from "../components/Header";
 import TrustBar from "../components/TrustBar";
+import { DIRECTIONS_SCRIPT } from "../lib/directions-script";
 import { SITE_NAME } from "../lib/site";
 import "./globals.css";
 
@@ -69,6 +70,7 @@ export default function RootLayout({ children }) {
         <TrustBar />
         <main id="content">{children}</main>
         <Footer />
+        <script dangerouslySetInnerHTML={{ __html: DIRECTIONS_SCRIPT }} />
       </body>
     </html>
   );

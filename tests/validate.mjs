@@ -1,5 +1,6 @@
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, normalize } from "node:path";
+import { DIRECTIONS_SCRIPT } from "../lib/directions-script.js";
 import { displayFieldValues, isMissingValue, sanitizeHours, sanitizeLocation } from "../lib/missing.js";
 
 const root = process.cwd();
@@ -207,6 +208,20 @@ if (samplePlace) {
   if (!/aria-label="Map of [^"]+"/.test(html) && !/title="Map of [^"]+"/.test(html)) {
     fail(`listing minimap is missing a descriptive label on ${samplePlace}`);
   }
+  const directions = [...html.matchAll(/<a\b[^>]*\bdata-directions\b[^>]*>/gi)];
+  if (directions.length < 2) fail(`listing page is missing directions data attributes on ${samplePlace}`);
+  for (const tag of directions) {
+    if (!/href="https:\/\/www\.google\.com\/maps\/dir\/\?api=1&amp;destination=/.test(tag[0])
+      && !/href="https:\/\/www\.google\.com\/maps\/dir\/\?api=1&destination=/.test(tag[0])) {
+      fail(`listing directions href is not the Google Maps URL on ${samplePlace}: ${tag[0]}`);
+    }
+    if (!/\bdata-lat="[^"]+"/.test(tag[0]) || !/\bdata-lng="[^"]+"/.test(tag[0])) {
+      fail(`listing directions link is missing coordinates on ${samplePlace}`);
+    }
+  }
+  if (!html.includes("MacIntel") || !html.includes("maps.apple.com/?daddr=")) {
+    fail(`directions script missing on ${samplePlace}`);
+  }
 }
 const zipUrls = locs.filter((url) => /^\/zips\/\d{5}\/$/.test(new URL(url).pathname));
 if (zipUrls.length < 200) fail(`expected ZIP pages in the sitemap, got ${zipUrls.length}`);
@@ -287,9 +302,44 @@ for (const file of htmlFiles) {
 if (doublePeriods > 3) fail(`${doublePeriods} pages still contain a double period`);
 if (mojibakePages > 3) fail(`${mojibakePages} pages still contain mojibake`);
 
+const placeMapSource = readFileSync(join(root, "lib", "place-map.js"), "utf8");
+if (!placeMapSource.includes("https://www.google.com/maps/dir/?api=1&destination=${coords.lat},${coords.lng}")) {
+  fail("listingDirectionsHref must keep the Google Maps coordinates URL");
+}
+if (!placeMapSource.includes("encodeURIComponent(query)")) {
+  fail("listingDirectionsHref must fall back to an encoded address");
+}
+if (!DIRECTIONS_SCRIPT.includes("MacIntel") || !DIRECTIONS_SCRIPT.includes("maxTouchPoints") || !DIRECTIONS_SCRIPT.includes("maps.apple.com/?daddr=")) {
+  fail("directions script must detect iPadOS and rewrite to Apple Maps");
+}
+if (!DIRECTIONS_SCRIPT.includes("data-lat") || !DIRECTIONS_SCRIPT.includes("data-address") || !DIRECTIONS_SCRIPT.includes("removeAttribute(\"target\")")) {
+  fail("directions script must read data attributes and drop target on mobile");
+}
+if (!home.includes("MacIntel") || !home.includes("maps.apple.com/?daddr=")) {
+  fail("homepage is missing the directions script");
+}
+
+let directionsLinks = 0;
+let googleDirections = 0;
+for (const file of htmlFiles) {
+  const html = readFileSync(file, "utf8");
+  const tags = [...html.matchAll(/<a\b[^>]*\bdata-directions\b[^>]*>/gi)];
+  directionsLinks += tags.length;
+  for (const tag of tags) {
+    if (/google\.com\/maps\/dir\/\?api=1/.test(tag[0])) googleDirections += 1;
+    else fail(`directions link lost the Google Maps href in ${file.replace(out, "")}`);
+    if (/maps\.apple\.com/.test(tag[0])) fail(`static directions href should stay on Google Maps in ${file.replace(out, "")}`);
+  }
+  if (/google\.com\/maps\/dir\/\?api=1/.test(html) && !html.includes("data-directions") && />(?:Directions|Get directions)</.test(html)) {
+    fail(`directions link missing data-directions in ${file.replace(out, "")}`);
+  }
+}
+if (directionsLinks < locations.length) fail(`expected directions links on listing pages, found ${directionsLinks}`);
+if (googleDirections !== directionsLinks) fail("every static directions link must keep the Google Maps href");
+
 if (errors.length) {
   console.error(errors.slice(0, 40).join("\n"));
   console.error(`${errors.length} validation error(s)`);
   process.exit(1);
 }
-console.log(`ok: ${locations.length} listings, ${locs.length} sitemap urls, ${htmlFiles.length} html files`);
+console.log(`ok: ${locations.length} listings, ${locs.length} sitemap urls, ${htmlFiles.length} html files, ${directionsLinks} directions links`);

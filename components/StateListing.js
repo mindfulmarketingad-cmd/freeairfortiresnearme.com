@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AIR_STATUS, FREE_STATUSES } from "../lib/brands";
+import { listingDirectionsAnchorHtml, listingDirectionsLinkProps } from "../lib/place-map";
 import { CUSTOM_TILES, TILE_ATTRIBUTION, TILE_URL } from "../lib/tiles";
 import "leaflet/dist/leaflet.css";
 
@@ -86,7 +87,7 @@ function ListingMap({ items }) {
         .bindPopup(
           `<div class="map-popup"><span class="popup-status" style="--status:${status.color}">${esc(status.label)}</span>
           <strong>${esc(item.name)}</strong><p>${esc(item.address)}${item.address ? "<br>" : ""}${esc(item.city)}</p>
-          <div class="popup-actions"><a class="primary" href="https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}" target="_blank" rel="noopener noreferrer">Directions</a><a href="${esc(item.path)}">Details</a></div></div>`,
+          <div class="popup-actions">${listingDirectionsAnchorHtml(item, { name: item.name, className: "primary" })}<a href="${esc(item.path)}">Details</a></div></div>`,
           { maxWidth: 280, minWidth: 200, className: "air-popup" },
         )
         .addTo(layer);
@@ -199,6 +200,7 @@ export default function StateListing({ items, cities, stateName }) {
           <ol className="listicle">
             {shown.map((item, index) => {
               const status = AIR_STATUS[item.status] || AIR_STATUS.unconfirmed;
+              const directions = listingDirectionsLinkProps(item, item.name);
               return (
                 <li key={item.id} id={`p-${item.id}`} style={{ "--status": status.color }}>
                   <span className="li-num">{String(index + 1).padStart(2, "0")}</span>
@@ -216,7 +218,7 @@ export default function StateListing({ items, cities, stateName }) {
                     </p>
                   </div>
                   <p className="li-actions">
-                    <a className="primary" href={`https://www.google.com/maps/dir/?api=1&destination=${item.lat},${item.lng}`} target="_blank" rel="noopener noreferrer">Directions</a>
+                    {directions ? <a className="primary" {...directions}>Directions</a> : null}
                     {item.phone ? <a href={`tel:${item.phone.replace(/[^\d+]/g, "")}`}>Call</a> : null}
                     <Link href={item.path}>Details</Link>
                   </p>

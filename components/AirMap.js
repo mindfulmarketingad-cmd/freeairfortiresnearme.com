@@ -4,6 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AIR_STATUS, FREE_STATUSES } from "../lib/brands";
 import { displayAddress, displayName } from "../lib/format";
+import { listingDirectionsAnchorHtml, listingDirectionsLinkProps } from "../lib/place-map";
 import { CUSTOM_TILES, TILE_ATTRIBUTION, TILE_URL } from "../lib/tiles";
 import "leaflet/dist/leaflet.css";
 
@@ -81,10 +82,6 @@ function dotRadius(zoom) {
   return 8;
 }
 
-function directionsHref(place) {
-  return `https://www.google.com/maps/dir/?api=1&destination=${place.lat},${place.lng}`;
-}
-
 function reportHref(place) {
   return `/add-a-location/?name=${encodeURIComponent(place.name)}&city=${encodeURIComponent(place.city)}&state=${encodeURIComponent(place.stateCode)}`;
 }
@@ -104,7 +101,7 @@ function popupHtml(place) {
       ${place.rating ? `<p class="popup-meta">${esc(place.rating)} ★${place.reviews ? ` · ${esc(place.reviews)} reviews` : ""}</p>` : ""}
       ${place.hours ? `<p class="popup-meta">${esc(place.hours)}</p>` : ""}
       <div class="popup-actions">
-        <a class="primary" href="${directionsHref(place)}" target="_blank" rel="noopener noreferrer">Directions</a>
+        ${listingDirectionsAnchorHtml(place, { name: displayName(place.name), className: "primary" })}
         ${phone ? `<a href="tel:${phone}">Call</a>` : ""}
         <a href="${reportHref(place)}">Report</a>
       </div>
@@ -453,6 +450,7 @@ export default function AirMap({ heading, headingLevel = 1 }) {
               const status = AIR_STATUS[place.status] || AIR_STATUS.unconfirmed;
               const phone = place.phone ? place.phone.replace(/[^\d+]/g, "") : "";
               const cityPage = detailHref(place);
+              const directions = listingDirectionsLinkProps(place, displayName(place.name));
               return (
                 <li
                   key={place.id}
@@ -474,7 +472,7 @@ export default function AirMap({ heading, headingLevel = 1 }) {
                     {place.hours ? <span>{place.hours}</span> : null}
                   </p>
                   <p className="spot-actions">
-                    <a className="primary" href={directionsHref(place)} target="_blank" rel="noopener noreferrer">Directions</a>
+                    {directions ? <a className="primary" {...directions}>Directions</a> : null}
                     {phone ? <a href={`tel:${phone}`}>Call</a> : null}
                     {cityPage ? <Link href={cityPage}>{place.city}</Link> : null}
                   </p>

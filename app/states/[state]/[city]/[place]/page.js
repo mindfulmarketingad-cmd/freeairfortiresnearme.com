@@ -3,13 +3,14 @@ import { notFound } from "next/navigation";
 import Photo from "../../../../../components/Photo";
 import AdSlot from "../../../../../components/AdSlot";
 import Breadcrumbs from "../../../../../components/Breadcrumbs";
+import DirectionsLink from "../../../../../components/DirectionsLink";
 import JsonLd from "../../../../../components/JsonLd";
 import PageHeader from "../../../../../components/PageHeader";
 import PlaceMap from "../../../../../components/PlaceMap";
 import { AIR_STATUS } from "../../../../../lib/brands";
 import { brandList, getCity, locations, placeSchema } from "../../../../../lib/catalog";
 import { allPlaceParams, getPlace, hasZipPage, placePath, regionForCode } from "../../../../../lib/directory";
-import { directionsUrl, displayAddress, displayName, formatChecked, hoursSummary, kindLabel, repairText, telHref } from "../../../../../lib/format";
+import { displayAddress, displayName, formatChecked, hoursSummary, kindLabel, repairText, telHref } from "../../../../../lib/format";
 import { placeDescription, placeTitle } from "../../../../../lib/seo";
 import { pageMeta, SITE, SOURCE_LABEL } from "../../../../../lib/site";
 
@@ -90,7 +91,7 @@ export default async function PlacePage({ params }) {
         ) : null}
         <p className="actions place-actions">
           {loc.phone ? <a className="action-primary" href={telHref(loc.phone)}>Call {loc.phone}</a> : null}
-          <a className="action-primary" href={directionsUrl(loc)} target="_blank" rel="noopener noreferrer">Directions</a>
+          <DirectionsLink className="action-primary" loc={loc} name={displayName(loc.name)} />
           {loc.locationLink ? <a href={loc.locationLink} rel="noopener noreferrer">Google Maps</a> : null}
           {loc.website ? <a href={loc.website} rel="noopener noreferrer">Website</a> : null}
         </p>
