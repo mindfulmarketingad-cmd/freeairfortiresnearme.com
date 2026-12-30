@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Breadcrumbs from "../../components/Breadcrumbs";
 import { guides } from "../../lib/guides";
+import { affiliatePosts } from "../../lib/blog-affiliate";
 import { pageMeta } from "../../lib/site";
 
 const description =
@@ -34,6 +35,21 @@ export default function GuidesPage() {
             <span>Work out how much your PSI changes when it gets colder or warmer, and what to fill to now.</span>
           </Link>
         </div>
+        <section className="related-block">
+          <h2>Buying guides</h2>
+          <p>
+            These articles cover tools that help before or after a free-air stop. Some links are affiliate links. See the{" "}
+            <Link href="/affiliate-disclosure/">affiliate disclosure</Link>.
+          </p>
+          <div className="guide-grid">
+            {affiliatePosts.map((post) => (
+              <Link key={post.slug} href={`/blog/${post.slug}/`} className="guide-card">
+                <strong>{post.title}</strong>
+                <span>{post.description}</span>
+              </Link>
+            ))}
+          </div>
+        </section>
       </div>
     </section>
   );

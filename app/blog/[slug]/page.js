@@ -5,6 +5,7 @@ import Breadcrumbs from "../../../components/Breadcrumbs";
 import JsonLd from "../../../components/JsonLd";
 import YoutubeLite from "../../../components/YoutubeLite";
 import { formatPostDate, getPost, posts } from "../../../lib/blog";
+import { AFFILIATE_DISCLOSURE, AFFILIATE_REL, isAffiliateHref } from "../../../lib/affiliate";
 import { pageMeta, SITE, SITE_NAME } from "../../../lib/site";
 
 export function generateStaticParams() {
@@ -54,9 +55,17 @@ function RichText({ text }) {
     if (match.index > last) parts.push(text.slice(last, match.index));
     const href = match[1];
     const label = match[2];
+    const affiliate = isAffiliateHref(href);
     parts.push(
       href.startsWith("http") ? (
-        <a key={key} href={href} rel="noopener noreferrer">{label}</a>
+        <a
+          key={key}
+          href={href}
+          rel={affiliate ? AFFILIATE_REL : "noopener noreferrer"}
+          target={affiliate ? "_blank" : undefined}
+        >
+          {label}
+        </a>
       ) : (
         <Link key={key} href={href}>{label}</Link>
       ),
@@ -127,6 +136,12 @@ export default async function BlogPost({ params }) {
           Published {formatPostDate(post.published)}
           {post.updated !== post.published ? ` · Updated ${formatPostDate(post.updated)}` : ""} · {post.readMinutes} min read
         </p>
+        {post.affiliate ? (
+          <p className="affiliate-disclosure">
+            {AFFILIATE_DISCLOSURE}{" "}
+            <Link href="/affiliate-disclosure/">Affiliate disclosure</Link>
+          </p>
+        ) : null}
         <p className="post-answer"><RichText text={post.answer} /></p>
         {post.intro.map((paragraph) => (
           <p key={paragraph}><RichText text={paragraph} /></p>
@@ -191,6 +206,24 @@ export default async function BlogPost({ params }) {
             {section.after?.map((paragraph) => (
               <p key={paragraph}><RichText text={paragraph} /></p>
             ))}
+            {section.products ? (
+              <div className="product-grid">
+                {section.products.map((product) => (
+                  <article key={product.name} className="product-card">
+                    <h3>{product.name}</h3>
+                    <p>{product.why}</p>
+                    <ul>
+                      {product.lookFor.map((item) => (
+                        <li key={item}>{item}</li>
+                      ))}
+                    </ul>
+                    <a className="button" href={product.href} rel={AFFILIATE_REL} target="_blank">
+                      Check price on Amazon
+                    </a>
+                  </article>
+                ))}
+              </div>
+            ) : null}
             {section.cta ? (
               <aside className="post-cta">
                 <strong>{section.cta.title}</strong>
@@ -205,7 +238,7 @@ export default async function BlogPost({ params }) {
                 <Link href="/map/" className="button">Open the free air map</Link>
               </aside>
             ) : null}
-            {index === 8 ? <AdSlot /> : null}
+            {index === 8 && !section.products ? <AdSlot /> : null}
           </section>
         ))}
         <section id="faq">
