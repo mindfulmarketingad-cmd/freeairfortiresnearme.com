@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { CUSTOM_TILES, TILE_ATTRIBUTION, TILE_URL } from "../lib/tiles";
+import { BASEMAP_ATTRIBUTION, BASEMAP_STYLE } from "../lib/tiles";
 import "leaflet/dist/leaflet.css";
+import "maplibre-gl/dist/maplibre-gl.css";
 
 export default function PlaceMapCanvas({ lat, lng, label, color }) {
   const frameRef = useRef(null);
@@ -34,9 +35,13 @@ export default function PlaceMapCanvas({ lat, lng, label, color }) {
     let map;
     let cancelled = false;
     (async () => {
-      const leaflet = await import("leaflet");
+      const [{ default: L }, maplibre, glLeaflet] = await Promise.all([
+        import("leaflet"),
+        import("maplibre-gl"),
+        import("@maplibre/maplibre-gl-leaflet"),
+      ]);
       if (cancelled || !canvasRef.current) return;
-      const L = leaflet.default;
+      maplibre.setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).toString());
       map = L.map(canvasRef.current, {
         scrollWheelZoom: false,
         dragging: true,
@@ -44,12 +49,12 @@ export default function PlaceMapCanvas({ lat, lng, label, color }) {
         zoomControl: true,
         attributionControl: true,
       });
-      L.tileLayer(TILE_URL, {
-        maxZoom: 19,
-        subdomains: "abcd",
-        className: CUSTOM_TILES ? "" : "base-tiles",
-        attribution: TILE_ATTRIBUTION,
-      }).addTo(map);
+      map.setView([lat, lng], 15);
+      const basemap = glLeaflet.maplibreGL({ style: BASEMAP_STYLE }).addTo(map);
+      basemap.getMaplibreMap().on("load", () => {
+        if (cancelled || !map.attributionControl || basemap.getAttribution()) return;
+        map.attributionControl.addAttribution(BASEMAP_ATTRIBUTION);
+      });
       L.circleMarker([lat, lng], {
         radius: 9,
         color: "#ffffff",
@@ -57,7 +62,6 @@ export default function PlaceMapCanvas({ lat, lng, label, color }) {
         fillColor: color || "#1E8A4C",
         fillOpacity: 1,
       }).addTo(map);
-      map.setView([lat, lng], 15);
       requestAnimationFrame(() => map.invalidateSize());
     })().catch(() => {});
     return () => {

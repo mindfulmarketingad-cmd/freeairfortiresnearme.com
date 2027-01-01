@@ -4,8 +4,9 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { AIR_STATUS, FREE_STATUSES } from "../lib/brands";
 import { listingDirectionsAnchorHtml, listingDirectionsLinkProps } from "../lib/place-map";
-import { CUSTOM_TILES, TILE_ATTRIBUTION, TILE_URL } from "../lib/tiles";
+import { BASEMAP_ATTRIBUTION, BASEMAP_STYLE } from "../lib/tiles";
 import "leaflet/dist/leaflet.css";
+import "maplibre-gl/dist/maplibre-gl.css";
 
 const KIND_LABEL = { gas: "Gas station", tire: "Tire shop", other: "Auto shop" };
 
@@ -44,17 +45,22 @@ function ListingMap({ items }) {
 
   useEffect(() => {
     let alive = true;
-    import("leaflet").then(({ default: L }) => {
+    Promise.all([
+      import("leaflet"),
+      import("maplibre-gl"),
+      import("@maplibre/maplibre-gl-leaflet"),
+    ]).then(([{ default: L }, maplibre, glLeaflet]) => {
       if (!alive || !ref.current) return;
+      maplibre.setWorkerUrl(new URL("maplibre-gl/dist/maplibre-gl-worker.mjs", import.meta.url).toString());
       leafletRef.current = L;
       const map = L.map(ref.current, { preferCanvas: true, scrollWheelZoom: false, zoomControl: false });
       L.control.zoom({ position: "bottomright" }).addTo(map);
-      L.tileLayer(TILE_URL, {
-        maxZoom: 19,
-        subdomains: "abcd",
-        className: CUSTOM_TILES ? "" : "base-tiles",
-        attribution: TILE_ATTRIBUTION,
-      }).addTo(map);
+      map.setView([39.5, -98.35], 4);
+      const basemap = glLeaflet.maplibreGL({ style: BASEMAP_STYLE }).addTo(map);
+      basemap.getMaplibreMap().on("load", () => {
+        if (!alive || !map.attributionControl || basemap.getAttribution()) return;
+        map.attributionControl.addAttribution(BASEMAP_ATTRIBUTION);
+      });
       layerRef.current = L.layerGroup().addTo(map);
       mapRef.current = map;
       setReady(true);
